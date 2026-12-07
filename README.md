@@ -1,0 +1,54 @@
+# The Digital Buffer Zone
+
+An interactive web experience that walks you from a noisy video page, down a dark "corridor", into a distraction-free cinema screen.
+
+Built with plain **HTML, CSS and JavaScript**. There is no framework and no build step.
+
+## How to run it
+
+YouTube videos only play when the page is served over `http://`. They don't play when you double-click the HTML file, because it then opens as `file://`.
+
+Pick one of these:
+
+- **VS Code:** install the *Live Server* extension, right-click `index.html`, then choose **Open with Live Server**.
+- **Terminal:** in this folder run `python3 -m http.server 8000`, then open <http://localhost:8000>.
+- **Online:** upload the folder to GitHub Pages, Netlify or Vercel.
+
+## Files
+
+```
+index.html        Page 1: Movie Ticket (input view + auditorium select)
+theater.html      Page 2: The Video Zone (theater view)
+css/ticket.css    ticket styling, per-hall ticket designs, tear animation
+css/theater.css   fake video-site layout (grid/flexbox), darkness, screen, lock UI
+js/shared.js      auditorium settings + YouTube ID extraction (used by both pages)
+js/ticket.js      form logic, live ticket preview, "Ticket Issue" → tear → page 2
+js/theater.js     scroll-to-fade engine, screen growth, lock, 4DX/ScreenX effects
+js/ambience.js    cinema sounds: crowd & popcorn recordings looped with a crossfade, plus synthesised hum and 4DX rumble
+audio/crowd.mp3   theater crowd recording (full 2:24, volume-levelled)
+audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute original, volume-levelled)
+```
+
+## How it matches the plan
+
+| Plan | Where it lives |
+|---|---|
+| Paste a YouTube link, extract the video ID | `extractYouTubeId()` in `js/shared.js` handles watch, youtu.be, shorts, embed, live and a bare ID |
+| Auditorium choice (IMAX / ScreenX / 4D…) with different ratios | `HALLS` in `js/shared.js`: Standard 1.78, IMAX 1.43, ScreenX (side wings), 4DX (seat rumble), Dolby 2.39 scope |
+| "Ticket Issue" button + ticket tearing animation | `.tearing` / `.torn` in `css/ticket.css`. The stub tears off and falls, the screen fades to black, then page 2 opens |
+| Different ticket design for each theater | `.ticket[data-hall=…]` rules in `css/ticket.css` |
+| Page passes the ID to the next page | `theater.html?v=VIDEO_ID&hall=imax` |
+| Scroll = buffer corridor, distractions fade and fly away | `render()` in `js/theater.js`. Every `.noise` element has its own start point (`data-start`) and direction (`data-fly`) |
+| Entry speed set by the user's scroll speed | The visible progress follows the scrollbar smoothly, so slow scrolling means a slow walk in |
+| Subtle cues of getting closer to focus | Floor lights that switch on one by one, the Lobby → Corridor → Doors → Seat bar, and short whispered captions |
+| Only the video remains, the screen locks | At the end the page stops scrolling and the video sits alone in the chosen ratio. **Esc** steps back out, **Space** plays or pauses |
+| Feedback: user-controlled "good" distractions (popcorn sounds, cinema white noise) | Cinema ambience dock in the seat: Hall hum, Crowd and Popcorn, plus a volume slider. Crowd and Popcorn play the real recordings on a seamless loop: each pass starts 4 seconds before the previous one ends and the two crossfade |
+
+## Easy things to change
+
+- **Add a hall:** add an entry to `HALLS` in `js/shared.js`. It appears on the ticket page automatically.
+- **Corridor length:** change `height: 700vh` on `body` in `css/theater.css`.
+- **How quickly each distraction disappears:** change `DUR` in `js/theater.js`.
+- **Crossfade length / sound levels:** `CROSSFADE` and `LEVELS` at the top of `js/ambience.js`.
+- **Swap a sound:** replace the file in `audio/` and keep the same name, or change `FILES` in `js/ambience.js`.
+- **The fake comments and recommendations:** edit `COMMENTS` and `REC_TITLES` in `js/theater.js`.

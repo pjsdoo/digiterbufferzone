@@ -1,0 +1,448 @@
+/* =========================================================
+   Page 2 — The Video Zone
+   Scrolling down = walking down the dark corridor.
+     progress 0    : a loud, cluttered video page (the lobby)
+     progress ~0.5 : most noise has drifted away, lights dimming
+     progress 1    : only the screen remains → it locks
+   The speed you scroll is the speed you walk in.
+   ========================================================= */
+
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  /* ---------- 1. Read the ticket (URL params) ---------- */
+  const params = new URLSearchParams(location.search);
+  const videoId = extractYouTubeId(params.get('v') || '');
+  const hallKey = HALLS[params.get('hall')] ? params.get('hall') : 'standard';
+  const hall = HALLS[hallKey];
+
+  document.body.dataset.hall = hallKey;
+  document.documentElement.style.setProperty('--accent', hall.accent);
+  $('#hall-badge').textContent = hall.name + ' · ' + hall.ratioLabel;
+  $('#leave').href = 'index.html?' + new URLSearchParams({ v: videoId || '', hall: hallKey });
+
+  const notice = $('#notice');
+  if (!videoId) {
+    notice.hidden = false;
+    notice.innerHTML = 'No ticket found for this screening.<br><a href="index.html">Go to the box office</a> to get one.';
+  } else if (location.protocol === 'file:') {
+    notice.hidden = false;
+    notice.innerHTML =
+      'YouTube videos can\'t play when this page is opened as a file.<br>' +
+      'Open the folder with a local server (e.g. VS Code “Live Server”, or <code>python3 -m http.server</code>) and visit it through <code>http://localhost</code>.<br><br>' +
+      '<a href="#" onclick="this.parentNode.hidden=true;return false">Continue anyway</a>';
+  }
+
+  /* ---------- 2. Fill the noisy page with fake content ---------- */
+  const thumbBg = (seed) => {
+    const h = (seed * 67) % 360;
+    return `linear-gradient(135deg, hsl(${h} 85% 55%), hsl(${(h + 60) % 360} 90% 45%))`;
+  };
+
+  const REC_TITLES = [
+    ['I tried this for 30 days…', 'SHOCKING'],
+    ['You are doing it WRONG (watch till the end)', 'STOP!'],
+    ['Top 10 moments nobody noticed', 'TOP 10'],
+    ['LIVE: lofi beats to doomscroll to', ''],
+    ['Reacting to my own reaction video', 'NO WAY'],
+    ['Why everyone is talking about this', '😱'],
+    ['24 hours in the world\'s loudest room', '24H'],
+    ['This changed everything (not clickbait)', 'WAIT'],
+    ['Day 412 of checking notifications', 'DAY 412'],
+    ['The algorithm sent me here', '???'],
+  ];
+  const CHANNELS = ['TrendHunter', 'ClickFactory', 'DailyBuzz', 'lofi radio', 'ReactMax', 'ViralLab', 'NoSleepTV', 'HotTakes'];
+
+  const recsEl = $('#recs');
+  REC_TITLES.forEach(([title, label], i) => {
+    const live = label === '';
+    const card = document.createElement('div');
+    card.className = 'rec noise';
+    card.dataset.start = (0.2 + i * 0.028).toFixed(3);
+    card.dataset.fly = `${140 + Math.random() * 120},${(Math.random() - 0.5) * 120},${(Math.random() - 0.5) * 16}`;
+    card.innerHTML = `
+      <div class="rec__thumb" style="background:${thumbBg(i + 3)}">
+        <span>${label}</span><em class="${live ? 'live' : ''}">${live ? 'LIVE' : (3 + i) + ':' + String(10 + i * 4).slice(-2)}</em>
+      </div>
+      <div class="rec__txt">
+        <b>${title}</b>
+        ${CHANNELS[i % CHANNELS.length]}<br>${(Math.random() * 9 + 1).toFixed(1)}M views · ${1 + i} days ago
+      </div>`;
+    recsEl.appendChild(card);
+  });
+
+  const COMMENTS = [
+    ['@moviebuff', 'who else is watching this in 2026?? 👇'],
+    ['@first', 'first'],
+    ['@timestamps_guy', '2:14 3:40 5:02 7:55 the best parts, you\'re welcome'],
+    ['@sleepyhead', 'the algorithm really said "you need this right now"'],
+    ['@notabot', 'Check my channel for FREE giveaway!!! 🎁🎁'],
+    ['@quietfan', 'I came here to relax but I\'ve been reading comments for 20 min'],
+    ['@hottake', 'Unpopular opinion: the old version was better'],
+    ['@reply_bot', 'This comment has 3 replies → tap to see more'],
+    ['@nightowl', 'Watching at 3am instead of sleeping, as one does'],
+    ['@grandma', 'how do I turn this off'],
+  ];
+  const commentsEl = $('#comments');
+  COMMENTS.forEach(([name, text], i) => {
+    const c = document.createElement('div');
+    c.className = 'comment noise';
+    c.dataset.start = (0.12 + i * 0.03).toFixed(3);
+    const dir = i % 2 ? 1 : -1;
+    c.dataset.fly = `${dir * (60 + Math.random() * 100)},${80 + Math.random() * 80},${dir * Math.random() * 10}`;
+    c.innerHTML = `
+      <span class="comment__av" style="background:${thumbBg(i * 5 + 1)}"></span>
+      <div>
+        <b>${name}</b><small>${i + 1} hours ago</small>
+        <p>${text}</p>
+        <div class="comment__acts">👍 ${Math.floor(Math.random() * 900) + 12} &nbsp; 👎 &nbsp; Reply</div>
+      </div>`;
+    commentsEl.appendChild(c);
+  });
+
+  // Video title from YouTube's public oEmbed (falls back quietly if blocked)
+  async function loadTitle() {
+    if (!videoId) return;
+    const watch = encodeURIComponent('https://www.youtube.com/watch?v=' + videoId);
+    const sources = [
+      'https://www.youtube.com/oembed?format=json&url=' + watch,
+      'https://noembed.com/embed?url=' + watch,
+    ];
+    for (const src of sources) {
+      try {
+        const res = await fetch(src);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data.title) {
+          $('#meta-title').textContent = data.title;
+          $('#meta-channel').textContent = data.author_name || 'Channel';
+          document.title = data.title + ' — The Digital Buffer Zone';
+          return;
+        }
+      } catch (e) { /* try the next one */ }
+    }
+    $('#meta-title').textContent = 'Your feature presentation';
+  }
+  loadTitle();
+
+  // The screen's light spills onto the room (and onto ScreenX side walls)
+  if (videoId) {
+    const thumb = `url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`;
+    $('#spill').style.backgroundImage = thumb;
+    $('#wing-l').style.backgroundImage = thumb;
+    $('#wing-r').style.backgroundImage = thumb;
+  }
+
+  /* ---------- 3. Live noise: notifications & a ticking ad ---------- */
+  const TOASTS = [
+    ['🔔', '#ffe9ec', 'DailyBuzz uploaded: "You won\'t believe…"', 'just now'],
+    ['💬', '#e6f2ff', 'Someone replied to your comment', '1 min ago'],
+    ['❤️', '#ffeef3', '42 people liked your post', '2 min ago'],
+    ['📺', '#efe9ff', 'ReactMax is LIVE now', 'now'],
+    ['📩', '#e8fbef', 'You have 3 unread messages', 'now'],
+    ['🔥', '#fff2e0', 'Trending: 12 videos you missed', 'now'],
+  ];
+  const toastsEl = $('#toasts');
+  toastsEl.classList.add('noise');
+  toastsEl.dataset.start = '0.08';
+  toastsEl.dataset.fly = '160,-60,6';
+  let toastIndex = 0;
+  let bell = 9;
+
+  function pushToast() {
+    if (progress < 0.1) {
+      const [icon, bg, text, when] = TOASTS[toastIndex++ % TOASTS.length];
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<i style="background:${bg}">${icon}</i><div>${text}<small>${when}</small></div>`;
+      toastsEl.prepend(t);
+      const items = toastsEl.querySelectorAll('.toast:not(.leaving)');
+      if (items.length > 3) {
+        const old = items[items.length - 1];
+        old.classList.add('leaving');
+        setTimeout(() => old.remove(), 500);
+      }
+      bell++;
+      $('#bell-count').textContent = bell > 9 ? '9+' : bell;
+    }
+    setTimeout(pushToast, 1600 + Math.random() * 2000);
+  }
+  setTimeout(pushToast, 1200);
+
+  let cd = 299;
+  setInterval(() => {
+    cd = cd <= 0 ? 299 : cd - 1;
+    $('#countdown').textContent = String(Math.floor(cd / 60)).padStart(2, '0') + ':' + String(cd % 60).padStart(2, '0');
+  }, 1000);
+
+  /* ---------- 4. The YouTube player ----------
+     YouTube refuses to play (Error 153) when it can't tell which website
+     is embedding it. So we build the iframe ourselves with:
+       - referrerpolicy="strict-origin-when-cross-origin" (sends our site's address)
+       - origin= and widget_referrer= set to this page's address
+     and only then hand that iframe to the YouTube API for play/pause control.
+     Note: this still can't work from file:// because a file has no web address. */
+  let player = null;
+
+  function buildIframe() {
+    const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+    const q = new URLSearchParams({ rel: '0', playsinline: '1', enablejsapi: '1' });
+    if (isWeb) {
+      q.set('origin', location.origin);
+      q.set('widget_referrer', location.origin + location.pathname);
+    }
+    const iframe = document.createElement('iframe');
+    iframe.id = 'player';
+    iframe.src = `https://www.youtube.com/embed/${videoId}?${q}`;
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.title = 'Feature presentation';
+    $('#player').replaceWith(iframe);
+  }
+
+  if (videoId) {
+    buildIframe();
+    // Optional: the API only adds play/pause control (Space key, auto-play on lock).
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('player');
+    };
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(api);
+  }
+
+  /* ---------- 5. Collect everything that should fade ---------- */
+  const DUR = 0.16; // how much scroll each element takes to disappear
+  const noiseItems = $$('.noise').map((el) => {
+    const [x, y, r] = (el.dataset.fly || '0,80,0').split(',').map(Number);
+    return { el, start: parseFloat(el.dataset.start || '0.1'), x, y, r, last: -1 };
+  });
+
+  // Floor lights
+  const LIGHTS = 14;
+  ['#aisle-l', '#aisle-r'].forEach((sel) => {
+    const a = $(sel);
+    for (let i = 0; i < LIGHTS; i++) a.appendChild(document.createElement('i'));
+  });
+  const lights = { l: $$('#aisle-l i'), r: $$('#aisle-r i') };
+
+  const WHISPERS = [
+    [0.07, 'Notifications silenced'],
+    [0.18, 'Ads left in the lobby'],
+    [0.3, 'Comments fade behind you'],
+    [0.44, 'Recommendations dismissed'],
+    [0.58, 'The doors close softly'],
+    [0.75, 'House lights down'],
+    [0.9, 'Find your seat'],
+  ];
+
+  /* ---------- 6. The render loop ---------- */
+  const screen = $('#screen');
+  const slot = $('#slot');
+  const dark = $('#dark');
+  const spill = $('#spill');
+  const whisper = $('#whisper');
+  const journey = $('#journey');
+  const journeyFill = $('#journey-fill');
+  const journeySteps = $$('#journey li');
+  const lockUi = $('#lock-ui');
+
+  let progress = 0;     // smoothed — what you see
+  let target = 0;       // raw — where the scrollbar is
+  let locked = false;
+  let lastWhisper = '';
+  let lastRendered = -1;
+
+  function readScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    target = max > 0 ? clamp(scrollY / max) : 0;
+  }
+
+  function screenTargetRect() {
+    const vw = innerWidth, vh = innerHeight;
+    let maxW = vw * 0.9, maxH = vh * 0.78;
+    if (hallKey === 'imax') { maxW = vw * 0.94; maxH = vh * 0.82; }
+    if (hallKey === 'screenx') { maxW = vw * 0.6; maxH = vh * 0.72; }
+    if (hallKey === 'dolby') { maxW = vw * 0.94; }
+    const w = Math.min(maxW, maxH * hall.ratio);
+    const h = w / hall.ratio;
+    return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+  }
+
+  function render(p) {
+    // a) noise drifts away, one piece at a time
+    for (const n of noiseItems) {
+      const t = ease((p - n.start) / DUR);
+      if (Math.abs(t - n.last) < 0.002) continue;
+      n.last = t;
+      n.el.style.opacity = (1 - t).toFixed(3);
+      n.el.style.transform = t === 0 ? '' :
+        `translate(${n.x * t}px, ${n.y * t}px) rotate(${n.r * t}deg) scale(${1 - 0.12 * t})`;
+      n.el.style.filter = t > 0 ? `blur(${(t * 6).toFixed(1)}px)` : '';
+      n.el.style.visibility = t >= 0.999 ? 'hidden' : '';
+    }
+
+    // b) the room gets darker
+    dark.style.opacity = ease((p - 0.04) / 0.72).toFixed(3);
+
+    // c) the video grows from its little box into the hall's screen
+    const from = slot.getBoundingClientRect();
+    const to = screenTargetRect();
+    const k = ease((p - 0.4) / 0.52);
+    screen.style.left = lerp(from.left, to.left, k) + 'px';
+    screen.style.top = lerp(from.top, to.top, k) + 'px';
+    screen.style.width = lerp(from.width, to.width, k) + 'px';
+    screen.style.height = lerp(from.height, to.height, k) + 'px';
+    screen.style.borderRadius = lerp(12, hallKey === 'imax' ? 4 : 2, k) + 'px';
+
+    spill.style.opacity = (ease((p - 0.6) / 0.35) * 0.32).toFixed(3);
+    spill.style.width = to.width * 1.1 + 'px';
+    spill.style.height = to.height * 1.1 + 'px';
+
+    // d) floor lights: they switch on one by one as you walk
+    const glow = ease((p - 0.08) / 0.25) * (locked ? 0.15 : 1);
+    const lit = Math.floor(clamp(p / 0.92) * LIGHTS);
+    for (let i = 0; i < LIGHTS; i++) {
+      const o = i < lit ? glow * (0.35 + 0.65 * (i / LIGHTS)) : 0;
+      lights.l[i].style.opacity = o;
+      lights.r[i].style.opacity = o;
+    }
+
+    // e) little cues: where you are, what just went quiet
+    journey.classList.toggle('show', p > 0.3 && !locked);
+    journeyFill.style.width = (p * 100).toFixed(1) + '%';
+    let current = 0;
+    journeySteps.forEach((li, i) => { if (p >= parseFloat(li.dataset.at)) current = i; });
+    journeySteps.forEach((li, i) => li.classList.toggle('on', i === current));
+
+    let msg = '';
+    for (const [at, text] of WHISPERS) if (p >= at) msg = text;
+    if (locked || p < 0.06) msg = '';
+    if (msg !== lastWhisper) {
+      whisper.classList.remove('show');
+      lastWhisper = msg;
+      if (msg) setTimeout(() => { whisper.textContent = msg; whisper.classList.add('show'); }, 250);
+    }
+
+  }
+
+  function tick() {
+    // Smoothly follow the scrollbar. Scroll slowly → a slow, gentle walk in.
+    progress += (target - progress) * 0.075;
+    if (Math.abs(target - progress) < 0.0004) progress = target;
+
+    if (Math.abs(progress - lastRendered) > 0.0002 || resized) {
+      render(progress);
+      lastRendered = progress;
+      resized = false;
+    }
+
+    if (!locked && target >= 0.985 && progress >= 0.98) lock();
+    requestAnimationFrame(tick);
+  }
+
+  let resized = true;
+  addEventListener('resize', () => { resized = true; readScroll(); });
+  addEventListener('scroll', readScroll, { passive: true });
+
+  /* ---------- 7. Lock: you're in your seat ---------- */
+  let idleTimer = null;
+  let rumbleTimer = null;
+
+  function showControls() {
+    if (!locked) return;
+    lockUi.classList.add('show');
+    document.documentElement.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      lockUi.classList.remove('show');
+      document.documentElement.classList.add('idle');
+    }, 3000);
+  }
+
+  function fourDxRumble() {
+    ['#screen', '#spill', '#aisle-l', '#aisle-r'].forEach((s) => {
+      const el = $(s);
+      el.classList.remove('rumble');
+      void el.offsetWidth; // restart the animation
+      el.classList.add('rumble');
+    });
+    Ambience.rumble();
+  }
+
+  function lock() {
+    locked = true;
+    progress = target = 1;
+    scrollTo(0, document.documentElement.scrollHeight);
+    document.documentElement.classList.add('locked');
+    document.body.classList.add('in-seat');
+    screen.classList.add('final');
+    Ambience.preload(); // get the crowd & popcorn recordings ready
+    render(1);
+    showControls();
+
+    if (hallKey === '4dx') {
+      fourDxRumble();
+      const again = () => {
+        rumbleTimer = setTimeout(() => { if (locked) { fourDxRumble(); again(); } }, 20000 + Math.random() * 20000);
+      };
+      again();
+    }
+
+    // try to start the film (browsers may still ask for a click)
+    try { if (player && player.playVideo) player.playVideo(); } catch (e) {}
+  }
+
+  function unlock() {
+    locked = false;
+    clearTimeout(rumbleTimer);
+    clearTimeout(idleTimer);
+    document.documentElement.classList.remove('locked', 'idle');
+    document.body.classList.remove('in-seat');
+    screen.classList.remove('final');
+    lockUi.classList.remove('show');
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTo(0, max * 0.9);
+    readScroll();
+  }
+
+  addEventListener('mousemove', showControls);
+  addEventListener('touchstart', showControls, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && locked) unlock();
+    if (e.key === ' ' && locked && player && player.getPlayerState) {
+      e.preventDefault();
+      player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+    }
+  });
+
+  /* ---------- 8. Ambience dock ---------- */
+  $$('.amb').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const on = Ambience.toggle(btn.dataset.sound);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  });
+  $('#amb-vol').addEventListener('input', (e) => Ambience.setVolume(e.target.value / 100));
+
+  /* ---------- Go ---------- */
+  /* ---------- Intro: the "scroll slowly" message comes first ---------- */
+  const intro = $('#intro');
+  document.documentElement.classList.add('intro-on');
+  function enterLobby() {
+    if (!intro || intro.classList.contains('gone')) return;
+    intro.classList.add('gone');
+    document.documentElement.classList.remove('intro-on');
+    setTimeout(() => intro.remove(), 900);
+  }
+  $('#intro-go').addEventListener('click', enterLobby);
+  addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') enterLobby(); });
+  setTimeout(() => $('#intro-go').focus(), 400);
+
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  readScroll();
+  requestAnimationFrame(tick);
+})();

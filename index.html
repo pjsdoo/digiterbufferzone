@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>The Digital Buffer Zone — Box Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/ticket.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="marquee">
+    <p class="marquee__kicker">Now admitting</p>
+    <h1 class="marquee__title">The Digital Buffer Zone</h1>
+    <p class="marquee__sub">Leave the noise in the lobby. Walk the dark corridor. Watch one thing, fully.</p>
+  </header>
+
+  <main class="box-office">
+    <!-- ======== LEFT: the form (check-in gate) ======== -->
+    <form class="gate" id="gate" novalidate>
+      <div class="step">
+        <span class="step__num">01</span>
+        <label class="step__label" for="link">Paste a YouTube link</label>
+      </div>
+      <div class="field">
+        <input id="link" name="link" type="text" autocomplete="off" spellcheck="false"
+               placeholder="https://www.youtube.com/watch?v=..." />
+        <button type="button" class="field__demo" id="demo">Try a sample</button>
+      </div>
+      <p class="hint" id="link-hint">Works with watch, youtu.be, shorts and embed links.</p>
+
+      <div class="step">
+        <span class="step__num">02</span>
+        <span class="step__label">Choose your auditorium</span>
+      </div>
+      <div class="halls" id="halls" role="radiogroup" aria-label="Auditorium type">
+        <!-- filled by ticket.js -->
+      </div>
+      <p class="hall-blurb" id="hall-blurb"></p>
+
+      <button type="submit" class="issue" id="issue">
+        <span>Ticket Issue</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+
+    <!-- ======== RIGHT: live ticket preview ======== -->
+    <section class="ticket-wrap" aria-label="Your ticket">
+      <div class="ticket" id="ticket">
+        <div class="ticket__main">
+          <div class="ticket__top">
+            <span class="ticket__brand">BUFFER ZONE CINEMA</span>
+            <span class="ticket__code" id="t-code">2D</span>
+          </div>
+
+          <div class="ticket__poster" id="t-poster">
+            <span class="ticket__poster-empty">Your feature appears here</span>
+          </div>
+
+          <div class="ticket__grid">
+            <div><span class="k">Hall</span><span class="v" id="t-hall">Standard</span></div>
+            <div><span class="k">Screen</span><span class="v" id="t-ratio">1.78 : 1</span></div>
+            <div><span class="k">Date</span><span class="v" id="t-date">—</span></div>
+            <div><span class="k">Showtime</span><span class="v" id="t-time">—</span></div>
+            <div><span class="k">Row</span><span class="v" id="t-row">F</span></div>
+            <div><span class="k">Seat</span><span class="v" id="t-seat">12</span></div>
+          </div>
+
+          <p class="ticket__feature">Feature ID <span id="t-id">— — —</span></p>
+        </div>
+
+        <div class="ticket__perf" aria-hidden="true"></div>
+
+        <div class="ticket__stub">
+          <span class="ticket__stub-text">ADMIT ONE</span>
+          <div class="barcode" id="t-barcode" aria-hidden="true"></div>
+          <span class="ticket__stub-no" id="t-no">No. 000000</span>
+        </div>
+      </div>
+      <p class="ticket-caption">Your ticket updates as you choose.</p>
+    </section>
+  </main>
+
+  <!-- The curtain of darkness used for the page transition -->
+  <div class="fade-out" id="fade-out" aria-hidden="true">
+    <p>Please proceed to the corridor…</p>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/ticket.js"></script>
+</body>
+</html>

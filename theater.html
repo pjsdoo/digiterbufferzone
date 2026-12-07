@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- YouTube needs to know which site embeds it, or it shows Error 153 -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>The Digital Buffer Zone — Theater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theater.css" />
+</head>
+<body>
+
+  <!-- =====================================================
+       THE STAGE — a noisy, fake video-site page.
+       Every element with .noise will fade / fly away as
+       you scroll down the "corridor".
+       ===================================================== -->
+  <div class="stage" id="stage">
+
+    <!-- top bar -->
+    <header class="top noise" data-start="0.50" data-fly="0,-120,0">
+      <div class="top__left">
+        <span class="burger"><i></i><i></i><i></i></span>
+        <span class="logo"><b class="logo__mark"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></b><span class="logo__word">feed<span>tube</span></span><sup>KR</sup></span>
+      </div>
+      <div class="search">
+        <input type="text" value="" placeholder="Search" tabindex="-1" />
+        <span class="search__btn">⌕</span>
+      </div>
+      <div class="top__right">
+        <span class="icon-btn">＋</span>
+        <span class="icon-btn bell">🔔<em id="bell-count">9+</em></span>
+        <span class="avatar"></span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- left side menu -->
+      <nav class="nav noise" data-start="0.46" data-fly="-160,0,0">
+        <div class="nav__group">
+          <a class="on"><span>⌂</span>Home</a>
+          <a><span>⚡</span>Shorts<em class="nav__new">NEW</em></a>
+          <a><span>▤</span>Subscriptions<em class="nav__dot"></em></a>
+        </div>
+        <div class="nav__group">
+          <p class="nav__label">You</p>
+          <a><span>⟲</span>History</a>
+          <a><span>♡</span>Liked videos</a>
+          <a><span>⏱</span>Watch later<em class="nav__count">24</em></a>
+        </div>
+        <div class="nav__group">
+          <p class="nav__label">Subscriptions</p>
+          <a><i style="background:linear-gradient(135deg,#ff9800,#e91e63)"></i>DailyBuzz<em class="nav__live"></em></a>
+          <a><i style="background:linear-gradient(135deg,#7c4dff,#00bcd4)"></i>ReactMax</a>
+          <a><i style="background:linear-gradient(135deg,#00c853,#ffeb3b)"></i>lofi radio<em class="nav__live"></em></a>
+          <a><i style="background:linear-gradient(135deg,#ff4f9a,#ffb300)"></i>ViralLab</a>
+        </div>
+        <div class="nav__promo">
+          <b>Go Premium ✦</b>
+          <span>Ad-free for 1 month. Cancel anytime.*</span>
+        </div>
+      </nav>
+
+      <!-- main column -->
+      <main class="main">
+        <!-- the real video sits in #screen; this is just where it starts -->
+        <div class="video-slot" id="slot"></div>
+
+        <div class="meta noise" data-start="0.38" data-fly="0,90,0">
+          <h1 class="meta__title" id="meta-title">Loading your feature…</h1>
+          <div class="meta__row">
+            <span class="ch-avatar"></span>
+            <div class="ch-info"><b id="meta-channel">Channel</b><small>2.4M subscribers</small></div>
+            <span class="btn-sub">Subscribe</span>
+            <div class="meta__actions">
+              <span class="pill">👍 48K <i></i> 👎</span>
+              <span class="pill">↗ Share</span>
+              <span class="pill">⤓ Download</span>
+              <span class="pill">⋯</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-strip noise" data-start="0.06" data-fly="-60,40,-4">
+          <span class="ad-tag">Sponsored</span>
+          <b>Limited deal ends in <span class="countdown" id="countdown">04:59</span></b>
+          <span>Up to 70% off everything you didn't know you needed.</span>
+          <span class="ad-cta">Shop now</span>
+        </div>
+
+        <section class="comments" id="comments">
+          <h3 class="comments__head noise" data-start="0.18" data-fly="0,60,0">3,482 Comments <span>☰ Sort by</span></h3>
+          <!-- comments injected by theater.js -->
+        </section>
+      </main>
+
+      <!-- right column: recommendations -->
+      <aside class="recs" id="recs">
+        <div class="chips noise" data-start="0.22" data-fly="120,-40,0">
+          <span class="chip on">All</span><span class="chip">From this creator</span><span class="chip">Related</span><span class="chip">Live</span>
+        </div>
+        <!-- recommendation cards injected by theater.js -->
+      </aside>
+    </div>
+
+    <!-- floating noise: popups, banners, toasts -->
+    <div class="popup-ad noise" data-start="0.04" data-fly="80,140,10">
+      <span class="popup-ad__x">✕</span>
+      <span class="ad-tag">Ad · 0:15</span>
+      <b>You won't believe what happens next</b>
+      <span class="popup-ad__skip">Skip ad ▸</span>
+    </div>
+
+    <div class="cookie noise" data-start="0.02" data-fly="0,160,0">
+      <span>🍪 We use cookies to make your experience more… personalised.</span>
+      <span class="cookie__btns"><i>Manage</i><b>Accept all</b></span>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+  </div>
+
+  <!-- =====================================================
+       THE THEATER LAYERS
+       ===================================================== -->
+  <!-- darkness that grows as you walk down the corridor -->
+  <div class="dark" id="dark"></div>
+
+  <!-- light spill from the screen (blurred thumbnail) -->
+  <div class="spill" id="spill"></div>
+
+  <!-- ScreenX side walls -->
+  <div class="wing wing--l" id="wing-l"></div>
+  <div class="wing wing--r" id="wing-r"></div>
+
+  <!-- the one thing that stays: the screen -->
+  <div class="screen" id="screen">
+    <div id="player"></div>
+  </div>
+
+  <!-- corridor floor lights: a quiet sign of how far in you are -->
+  <div class="aisle aisle--l" id="aisle-l"></div>
+  <div class="aisle aisle--r" id="aisle-r"></div>
+
+  <!-- where am I? -->
+  <div class="journey" id="journey">
+    <ol>
+      <li data-at="0">Lobby</li>
+      <li data-at="0.25">Corridor</li>
+      <li data-at="0.6">Doors</li>
+      <li data-at="0.95">Seat</li>
+    </ol>
+    <div class="journey__bar"><i id="journey-fill"></i></div>
+  </div>
+
+  <p class="whisper" id="whisper"></p>
+
+  <!-- intro: shown on load, before the noisy page is revealed -->
+  <div class="intro" id="intro" role="dialog" aria-label="How this works">
+    <div class="intro__box">
+      <p class="intro__kicker">Before you go in</p>
+      <i class="intro__mouse" aria-hidden="true"></i>
+      <h2>Scroll slowly to walk down the corridor</h2>
+      <p class="intro__sub">The lobby is loud. Each step you scroll leaves some of the noise behind.</p>
+      <button type="button" class="intro__go" id="intro-go">Enter the lobby</button>
+    </div>
+  </div>
+
+  <!-- shown once the screen locks -->
+  <div class="lock-ui" id="lock-ui">
+    <div class="lock-ui__top">
+      <span class="hall-badge" id="hall-badge">Standard</span>
+      <a class="leave" id="leave" href="index.html">Leave theater</a>
+    </div>
+    <div class="ambience" id="ambience">
+      <span class="ambience__title">Cinema ambience</span>
+      <button type="button" class="amb" data-sound="hum" aria-pressed="false">Hall hum</button>
+      <button type="button" class="amb" data-sound="crowd" aria-pressed="false">Crowd</button>
+      <button type="button" class="amb" data-sound="popcorn" aria-pressed="false">Popcorn</button>
+      <label class="amb-vol">Vol <input type="range" id="amb-vol" min="0" max="100" value="45" /></label>
+    </div>
+    <p class="lock-hint" id="lock-hint">Screen locked · press <kbd>Esc</kbd> to step back into the corridor</p>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+
+  <script src="js/shared.js"></script>
+  <script src="js/ambience.js"></script>
+  <script src="js/theater.js"></script>
+</body>
+</html>
