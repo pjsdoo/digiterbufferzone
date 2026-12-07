@@ -17,11 +17,11 @@ Pick one of these:
 ## Files
 
 ```
-index.html        Page 1: Movie Ticket (input view + auditorium select)
+index.html        Page 1: Movie Ticket (input view + auditorium select + seat map)
 theater.html      Page 2: The Video Zone (theater view)
 css/ticket.css    ticket styling, per-hall ticket designs, tear animation
 css/theater.css   fake video-site layout (grid/flexbox), darkness, screen, lock UI
-js/shared.js      auditorium settings + YouTube ID extraction (used by both pages)
+js/shared.js      auditorium settings, seat layouts + YouTube ID extraction (used by both pages)
 js/ticket.js      form logic, live ticket preview, "Ticket Issue" → tear → page 2
 js/theater.js     scroll-to-fade engine, screen growth, lock, 4DX/ScreenX effects
 js/ambience.js    cinema sounds: crowd & popcorn recordings looped with a crossfade, plus synthesised hum and 4DX rumble
@@ -35,9 +35,11 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 |---|---|
 | Paste a YouTube link, extract the video ID | `extractYouTubeId()` in `js/shared.js` handles watch, youtu.be, shorts, embed, live and a bare ID |
 | Auditorium choice (IMAX / ScreenX / 4D…) with different ratios | `HALLS` in `js/shared.js`: Standard 1.78, IMAX 1.43, ScreenX (side wings), 4DX (seat rumble), Dolby 2.39 scope |
+| Seat picker | Step 03 on the ticket page. Each hall has its own layout (`seats` in `HALLS`), about a quarter of the seats are already taken (fixed per hall and day), and the chosen row and seat are printed on the ticket |
+| Your seat changes the view | `theater.html?…&seat=F7`. Front rows get a bigger screen that sits slightly higher, back rows a smaller one (`seatScale` in `js/theater.js`) |
 | "Ticket Issue" button + ticket tearing animation | `.tearing` / `.torn` in `css/ticket.css`. The stub tears off and falls, the screen fades to black, then page 2 opens |
 | Different ticket design for each theater | `.ticket[data-hall=…]` rules in `css/ticket.css` |
-| Page passes the ID to the next page | `theater.html?v=VIDEO_ID&hall=imax` |
+| Page passes the ID to the next page | `theater.html?v=VIDEO_ID&hall=imax&seat=G9` |
 | Scroll = buffer corridor, distractions fade and fly away | `render()` in `js/theater.js`. Every `.noise` element has its own start point (`data-start`) and direction (`data-fly`) |
 | Entry speed set by the user's scroll speed | The visible progress follows the scrollbar smoothly, so slow scrolling means a slow walk in |
 | Subtle cues of getting closer to focus | Floor lights that switch on one by one, the Lobby → Corridor → Doors → Seat bar, and short whispered captions |
@@ -47,6 +49,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 ## Easy things to change
 
 - **Add a hall:** add an entry to `HALLS` in `js/shared.js`. It appears on the ticket page automatically.
+- **Seat layout of a hall:** change `seats: { rows, blocks }` in `HALLS` (`blocks` are the seats between aisles). How many are taken: the `24` in `isSeatTaken()`.
 - **Corridor length:** change `height: 700vh` on `body` in `css/theater.css`.
 - **How quickly each distraction disappears:** change `DUR` in `js/theater.js`.
 - **Crossfade length / sound levels:** `CROSSFADE` and `LEVELS` at the top of `js/ambience.js`.

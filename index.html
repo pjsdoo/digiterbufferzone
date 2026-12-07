@@ -42,6 +42,23 @@
       </div>
       <p class="hall-blurb" id="hall-blurb"></p>
 
+      <div class="step">
+        <span class="step__num">03</span>
+        <span class="step__label">Pick your seat</span>
+      </div>
+      <div class="seatmap" id="seatmap">
+        <div class="seatmap__screen"><span>Screen</span></div>
+        <div class="seatmap__rows" id="seat-rows" role="radiogroup" aria-label="Seats">
+          <!-- filled by ticket.js -->
+        </div>
+        <div class="seatmap__legend" aria-hidden="true">
+          <span><i class="seat"></i>Available</span>
+          <span><i class="seat" data-taken></i>Taken</span>
+          <span><i class="seat" aria-checked="true"></i>Your seat</span>
+        </div>
+      </div>
+      <p class="hall-blurb" id="seat-blurb"></p>
+
       <button type="submit" class="issue" id="issue">
         <span>Ticket Issue</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

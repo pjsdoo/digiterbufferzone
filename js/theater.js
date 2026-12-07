@@ -17,10 +17,18 @@
   const hallKey = HALLS[params.get('hall')] ? params.get('hall') : 'standard';
   const hall = HALLS[hallKey];
 
+  // Your seat: front rows get a bigger screen that sits a little higher
+  // (you look up at it), back rows a smaller one at a calm distance.
+  const seat = parseSeat(hallKey, params.get('seat'));
+  const closeness = seat ? seatCloseness(hallKey, seat) : 0.5;
+  const seatScale = seat ? lerp(0.8, 1.14, closeness) : 1;
+
   document.body.dataset.hall = hallKey;
   document.documentElement.style.setProperty('--accent', hall.accent);
-  $('#hall-badge').textContent = hall.name + ' · ' + hall.ratioLabel;
-  $('#leave').href = 'index.html?' + new URLSearchParams({ v: videoId || '', hall: hallKey });
+  $('#hall-badge').textContent = hall.name + ' · ' + hall.ratioLabel + (seat ? ' · Seat ' + seat.id : '');
+  const back = { v: videoId || '', hall: hallKey };
+  if (seat) back.seat = seat.id;
+  $('#leave').href = 'index.html?' + new URLSearchParams(back);
 
   const notice = $('#notice');
   if (!videoId) {
@@ -235,7 +243,7 @@
     [0.44, 'Recommendations dismissed'],
     [0.58, 'The doors close softly'],
     [0.75, 'House lights down'],
-    [0.9, 'Find your seat'],
+    [0.9, seat ? `Find your seat: ${seat.row}${seat.num}` : 'Find your seat'],
   ];
 
   /* ---------- 6. The render loop ---------- */
@@ -266,9 +274,14 @@
     if (hallKey === 'imax') { maxW = vw * 0.94; maxH = vh * 0.82; }
     if (hallKey === 'screenx') { maxW = vw * 0.6; maxH = vh * 0.72; }
     if (hallKey === 'dolby') { maxW = vw * 0.94; }
+    // nearer rows → bigger screen (never wider or taller than the window)
+    maxW = Math.min(vw * 0.99, maxW * seatScale);
+    maxH = Math.min(vh * 0.94, maxH * seatScale);
     const w = Math.min(maxW, maxH * hall.ratio);
     const h = w / hall.ratio;
-    return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+    const lift = (closeness - 0.5) * 0.06 * vh; // front rows look up a little
+    const top = clamp((vh - h) / 2 - lift, 0, vh - h);
+    return { left: (vw - w) / 2, top, width: w, height: h };
   }
 
   function render(p) {

@@ -13,6 +13,8 @@ const HALLS = {
     ratioLabel: '1.78 : 1',
     accent: '#e8c27a',
     blurb: 'The classic hall. Familiar 16:9 screen, warm house lights.',
+    // Seat map: rows from the screen backwards, seats per block (aisles between)
+    seats: { rows: 'ABCDEFGH', blocks: [3, 8, 3] },
   },
   imax: {
     name: 'IMAX',
@@ -21,6 +23,7 @@ const HALLS = {
     ratioLabel: '1.43 : 1',
     accent: '#3fa9ff',
     blurb: 'A towering, nearly square screen that fills your whole view.',
+    seats: { rows: 'ABCDEFGHIJ', blocks: [4, 10, 4] },
   },
   screenx: {
     name: 'ScreenX',
@@ -29,6 +32,7 @@ const HALLS = {
     ratioLabel: '270° wings',
     accent: '#b67bff',
     blurb: 'The picture spills onto the side walls around you.',
+    seats: { rows: 'ABCDEFG', blocks: [2, 8, 2] },
   },
   '4dx': {
     name: '4DX',
@@ -37,6 +41,8 @@ const HALLS = {
     ratioLabel: '1.78 : 1 + motion',
     accent: '#ff7a3d',
     blurb: 'Seats rumble as the lights go down. Hold on to your popcorn.',
+    // motion seats come in rigs of four
+    seats: { rows: 'ABCDEF', blocks: [4, 4, 4] },
   },
   dolby: {
     name: 'Dolby Cinema',
@@ -45,6 +51,8 @@ const HALLS = {
     ratioLabel: '2.39 : 1 scope',
     accent: '#d9e3ea',
     blurb: 'Ultra-wide scope screen in perfect black.',
+    // fewer, wider recliners
+    seats: { rows: 'ABCDEF', blocks: [2, 6, 2], wide: true },
   },
 };
 
@@ -78,6 +86,40 @@ function extractYouTubeId(input) {
   }
 
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/* ---------- Seats ----------
+   A seat is written like "F12": row letter + seat number (counted
+   from the left). The ticket page picks it, then passes it to the
+   theater as ?seat=F12 alongside ?v= and ?hall=. */
+
+function parseSeat(hallKey, text) {
+  const hall = HALLS[hallKey];
+  const m = /^([A-Z])(\d{1,2})$/.exec(String(text || '').toUpperCase());
+  if (!hall || !m) return null;
+  const rowIndex = hall.seats.rows.indexOf(m[1]);
+  const total = hall.seats.blocks.reduce((a, b) => a + b, 0);
+  const num = Number(m[2]);
+  if (rowIndex < 0 || num < 1 || num > total) return null;
+  return { row: m[1], num, rowIndex, id: m[1] + num };
+}
+
+// How close a row is to the screen: 1 = front row, 0 = back row.
+function seatCloseness(hallKey, seat) {
+  const rows = HALLS[hallKey].seats.rows.length;
+  return rows > 1 ? 1 - seat.rowIndex / (rows - 1) : 0.5;
+}
+
+// Which seats are already sold. Fixed for each hall and day,
+// so the map looks the same if you come back later.
+function isSeatTaken(hallKey, row, num) {
+  const day = new Date().toDateString();
+  let h = 2166136261;
+  for (const ch of hallKey + row + num + day) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 100) < 24;
 }
 
 function clamp(v, min = 0, max = 1) {

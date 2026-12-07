@@ -2,7 +2,8 @@
    Page 1 — Box Office logic
    1. read the YouTube link and extract the video ID
    2. let the user pick an auditorium (changes ticket design)
-   3. "Ticket Issue" → tear the ticket → fade → theater.html
+   3. pick a seat on that hall's seat map (printed on the ticket)
+   4. "Ticket Issue" → tear the ticket → fade → theater.html
    ========================================================= */
 
 (function () {
@@ -21,6 +22,7 @@
   const SAMPLE_LINK = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 
   let selectedHall = 'standard';
+  let selectedSeat = null; // e.g. { row: 'F', num: 7, id: 'F7' }
   let videoId = null;
 
   /* ---------- Build the auditorium buttons ---------- */
@@ -66,6 +68,84 @@
 
     // The poster on the ticket takes the screen's shape (capped for scope)
     $('#t-poster').style.aspectRatio = String(Math.max(hall.ratio, 1.6));
+
+    // Every hall has its own seat layout
+    buildSeatMap(key);
+  }
+
+  /* ---------- Seat map ---------- */
+  const rowsEl = $('#seat-rows');
+  const seatBlurb = $('#seat-blurb');
+
+  function buildSeatMap(key, wanted) {
+    const { rows, blocks, wide } = HALLS[key].seats;
+    const total = blocks.reduce((a, b) => a + b, 0);
+    rowsEl.innerHTML = '';
+    rowsEl.classList.toggle('wide', !!wide);
+    rowsEl.style.setProperty('--cols', total);
+
+    [...rows].forEach((row) => {
+      const line = document.createElement('div');
+      line.className = 'seat-row';
+      line.innerHTML = `<span class="seat-row__label">${row}</span>`;
+      let num = 1;
+      blocks.forEach((count, b) => {
+        if (b > 0) line.appendChild(Object.assign(document.createElement('span'), { className: 'seat-aisle' }));
+        for (let i = 0; i < count; i++, num++) {
+          const seat = document.createElement('button');
+          seat.type = 'button';
+          seat.className = 'seat';
+          seat.dataset.seat = row + num;
+          seat.setAttribute('role', 'radio');
+          seat.setAttribute('aria-checked', 'false');
+          if (isSeatTaken(key, row, num)) {
+            seat.dataset.taken = '';
+            seat.disabled = true;
+            seat.setAttribute('aria-label', `Row ${row}, seat ${num}, taken`);
+            seat.title = `${row}${num} · taken`;
+          } else {
+            seat.setAttribute('aria-label', `Row ${row}, seat ${num}`);
+            seat.title = `${row}${num}`;
+            const id = row + num;
+            seat.addEventListener('click', () => selectSeat(id));
+          }
+          line.appendChild(seat);
+        }
+      });
+      line.insertAdjacentHTML('beforeend', `<span class="seat-row__label">${row}</span>`);
+      rowsEl.appendChild(line);
+    });
+
+    // Keep the requested seat if it's free, otherwise suggest a good one:
+    // about two-thirds of the way back, as close to the centre as possible.
+    const want = wanted && parseSeat(key, wanted);
+    if (want && !isSeatTaken(key, want.row, want.num)) return selectSeat(want.id);
+    const best = Math.round((rows.length - 1) * 0.62);
+    const order = [...rows].map((r, i) => i).sort((a, b) => Math.abs(a - best) - Math.abs(b - best));
+    for (const ri of order) {
+      const row = rows[ri];
+      const nums = Array.from({ length: total }, (_, i) => i + 1)
+        .sort((a, b) => Math.abs(a - (total + 1) / 2) - Math.abs(b - (total + 1) / 2));
+      const free = nums.find((n) => !isSeatTaken(key, row, n));
+      if (free) return selectSeat(row + free);
+    }
+  }
+
+  function selectSeat(id) {
+    const seat = parseSeat(selectedHall, id);
+    if (!seat) return;
+    selectedSeat = seat;
+    rowsEl.querySelectorAll('.seat').forEach((s) => {
+      s.setAttribute('aria-checked', String(s.dataset.seat === seat.id));
+    });
+    $('#t-row').textContent = seat.row;
+    $('#t-seat').textContent = seat.num;
+
+    const c = seatCloseness(selectedHall, seat);
+    seatBlurb.textContent = `Row ${seat.row}, seat ${seat.num}. ` + (
+      c > 0.7 ? 'Up close: the screen will fill your view.' :
+      c < 0.3 ? 'At the back: the whole screen at a calm distance.' :
+                'The middle of the house: a balanced view.');
   }
 
   /* ---------- Read the link as the user types ---------- */
@@ -107,10 +187,6 @@
     $('#t-date').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase();
     $('#t-time').textContent = show.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-    // Centre seats only — this is the best seat in the house
-    const rows = 'EFGH';
-    $('#t-row').textContent = rows[Math.floor(Math.random() * rows.length)];
-    $('#t-seat').textContent = 10 + Math.floor(Math.random() * 6);
     $('#t-no').textContent = 'No. ' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
 
     // Random barcode
@@ -154,6 +230,7 @@
     // 4) walk into the corridor
     setTimeout(() => {
       const params = new URLSearchParams({ v: videoId, hall: selectedHall });
+      if (selectedSeat) params.set('seat', selectedSeat.id);
       window.location.href = 'theater.html?' + params.toString();
     }, 2700);
   });
@@ -178,6 +255,7 @@
     readLink();
   }
   if (preset.get('hall') && HALLS[preset.get('hall')]) selectHall(preset.get('hall'));
+  if (preset.get('seat')) buildSeatMap(selectedHall, preset.get('seat'));
 })();
 
 /* Opened by double-clicking the file? YouTube will refuse to play (Error 153). */

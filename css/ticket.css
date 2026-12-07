@@ -158,6 +158,67 @@ body {
 
 .hall-blurb { font-size: 13px; color: var(--muted); margin-top: 12px; min-height: 18px; }
 
+/* ---------- Seat map ---------- */
+.seatmap {
+  padding: 18px 14px 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.seatmap__screen {
+  height: 22px;
+  margin: 0 8% 18px;
+  border-top: 3px solid var(--accent);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -6px 18px -8px var(--accent);
+  text-align: center;
+  transition: border-color 0.4s;
+}
+.seatmap__screen span {
+  font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--muted);
+  position: relative; top: 4px;
+}
+.seatmap__rows { display: flex; flex-direction: column; gap: 5px; }
+.seat-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.seat-row__label {
+  flex: none; width: 14px; text-align: center;
+  font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted);
+}
+.seat-aisle { flex: 0 1 12px; }
+.seat {
+  flex: 0 1 20px;
+  min-width: 0;
+  aspect-ratio: 1 / 0.9;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 5px 5px 3px 3px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s, border-color 0.15s;
+}
+.seatmap__rows.wide .seat { flex-basis: 30px; aspect-ratio: 1.4 / 1; border-radius: 7px 7px 4px 4px; }
+.seat:hover:not([data-taken]) { background: color-mix(in srgb, var(--accent) 40%, var(--bg)); transform: translateY(-1px); }
+.seat[data-taken] {
+  background: var(--line);
+  border-color: var(--line);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.seat[aria-checked='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px -2px var(--accent);
+}
+.seat:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seatmap__legend {
+  display: flex; justify-content: center; gap: 18px;
+  margin-top: 14px;
+  font-size: 11px; color: var(--muted);
+}
+.seatmap__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.seatmap__legend .seat { width: 12px; flex: none; cursor: default; pointer-events: none; }
+
 .issue {
   margin-top: 36px;
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
