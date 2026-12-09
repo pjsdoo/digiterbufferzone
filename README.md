@@ -34,7 +34,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 | Plan | Where it lives |
 |---|---|
 | Paste a YouTube link, extract the video ID | `extractYouTubeId()` in `js/shared.js` handles watch, youtu.be, shorts, embed, live and a bare ID |
-| Auditorium choice (IMAX / ScreenX / 4D…) with different ratios | `HALLS` in `js/shared.js`: Standard 1.78, IMAX 1.43, ScreenX (side wings), 4DX (seat rumble), Dolby 2.39 scope |
+| Auditorium choice (IMAX / ScreenX / 4D…) with different ratios | `HALLS` in `js/shared.js`: Standard 1.78, IMAX 1.43, ScreenX (side walls play the film itself, blurred and kept in sync), 4DX (seat rumble), Dolby 2.39 scope |
 | Seat picker | Step 03 on the ticket page. Each hall has its own layout (`seats` in `HALLS`), about a quarter of the seats are already taken (fixed per hall and day), and the chosen row and seat are printed on the ticket |
 | Your seat changes the view | `theater.html?…&seat=F7`. Front rows get a bigger screen that sits slightly higher, back rows a smaller one (`seatScale` in `js/theater.js`) |
 | "Ticket Issue" button + ticket tearing animation | `.tearing` / `.torn` in `css/ticket.css`. The stub tears off and falls, the screen fades to black, then page 2 opens |

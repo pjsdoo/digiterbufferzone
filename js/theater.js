@@ -193,28 +193,73 @@
      Note: this still can't work from file:// because a file has no web address. */
   let player = null;
 
-  function buildIframe() {
+  function makeIframe(id, extra = {}) {
     const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
-    const q = new URLSearchParams({ rel: '0', playsinline: '1', enablejsapi: '1' });
+    const q = new URLSearchParams({ rel: '0', playsinline: '1', enablejsapi: '1', ...extra });
     if (isWeb) {
       q.set('origin', location.origin);
       q.set('widget_referrer', location.origin + location.pathname);
     }
     const iframe = document.createElement('iframe');
-    iframe.id = 'player';
+    iframe.id = id;
     iframe.src = `https://www.youtube.com/embed/${videoId}?${q}`;
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+    return iframe;
+  }
+
+  function buildIframe() {
+    const iframe = makeIframe('player');
     iframe.allowFullscreen = true;
     iframe.title = 'Feature presentation';
     $('#player').replaceWith(iframe);
   }
 
+  /* ScreenX: the side walls play the film itself (muted copies, blurred by
+     the .wing CSS) and follow the main player: play, pause and position. */
+  const wingPlayers = [];
+  function buildWings() {
+    ['wing-l', 'wing-r'].forEach((wid) => {
+      const f = makeIframe(wid + '-video', { mute: '1', controls: '0', disablekb: '1', iv_load_policy: '3', fs: '0' });
+      f.className = 'wing__video';
+      f.tabIndex = -1;
+      f.setAttribute('aria-hidden', 'true');
+      $('#' + wid).appendChild(f);
+    });
+  }
+  function syncWings() {
+    if (!player || !player.getPlayerState) return;
+    const state = player.getPlayerState();
+    const t = player.getCurrentTime ? player.getCurrentTime() : 0;
+    for (const w of wingPlayers) {
+      if (!w.ready) continue;
+      try {
+        if (state === 1) {
+          if (Math.abs(w.p.getCurrentTime() - t) > 0.6) w.p.seekTo(t + 0.15, true);
+          if (w.p.getPlayerState() !== 1) w.p.playVideo();
+        } else if (w.p.getPlayerState() === 1) {
+          w.p.pauseVideo();
+          w.p.seekTo(t, true);
+        }
+      } catch (e) { /* a wing that fails just keeps the thumbnail */ }
+    }
+  }
+
   if (videoId) {
     buildIframe();
-    // Optional: the API only adds play/pause control (Space key, auto-play on lock).
+    if (hallKey === 'screenx') buildWings();
+    // The API adds play/pause control (Space key, auto-play on lock)
+    // and keeps the ScreenX side walls in step with the film.
     window.onYouTubeIframeAPIReady = function () {
-      player = new YT.Player('player');
+      player = new YT.Player('player', { events: { onStateChange: syncWings } });
+      if (hallKey === 'screenx') {
+        ['wing-l-video', 'wing-r-video'].forEach((id) => {
+          const w = { ready: false, p: null };
+          w.p = new YT.Player(id, { events: { onReady: () => { w.ready = true; w.p.mute(); syncWings(); } } });
+          wingPlayers.push(w);
+        });
+        setInterval(syncWings, 1500);
+      }
     };
     const api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';

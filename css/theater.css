@@ -240,6 +240,14 @@ html.idle, html.idle * { cursor: none !important; }
 }
 .wing--l { left: 0; transform: translateY(-50%) perspective(900px) rotateY(32deg); transform-origin: left center; }
 .wing--r { right: 0; transform: translateY(-50%) perspective(900px) rotateY(-32deg); transform-origin: right center; }
+.wing { overflow: hidden; }
+/* the film itself on the side walls: sized to cover the wall, outer part of the picture */
+.wing__video {
+  position: absolute; top: 0; height: 100%; width: calc(88vh * 16 / 9);
+  border: 0; pointer-events: none;
+}
+.wing--l .wing__video { left: 0; }
+.wing--r .wing__video { right: 0; }
 body[data-hall='screenx'].in-seat .wing { opacity: 0.9; animation: wing-breathe 7s ease-in-out infinite; }
 @keyframes wing-breathe { 50% { filter: blur(16px) saturate(1.7) brightness(1.1); } }
 
