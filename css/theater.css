@@ -254,38 +254,45 @@ body[data-hall='screenx'].in-seat .wing { opacity: 0.55; animation: wing-breathe
 .aisle--l { left: 18px; }
 .aisle--r { right: 18px; }
 .aisle i {
-  display: block; width: 6px; height: 6px; border-radius: 50%; margin: 0 auto;
+  display: block; width: 9px; height: 9px; border-radius: 50%; margin: 0 auto;
   background: var(--accent);
   opacity: 0;
-  box-shadow: 0 0 10px 2px var(--accent);
+  box-shadow: 0 0 14px 3px var(--accent);
   transition: opacity 0.4s ease;
+}
+html.lamps-off .aisle i { transition: opacity 1.6s ease;
 }
 
 /* journey indicator */
 .journey {
-  position: fixed; z-index: 10; left: 50%; top: 18px; transform: translateX(-50%);
-  width: min(440px, 80vw);
+  position: fixed; z-index: 10; right: 46px; top: 50%; transform: translateY(-50%);
+  height: min(46vh, 380px);
+  display: flex; flex-direction: row-reverse; gap: 12px;
   font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
   color: #fff;
   opacity: 0; pointer-events: none;
   transition: opacity 0.6s;
 }
 .journey.show { opacity: 1; }
-.journey ol { list-style: none; display: flex; justify-content: space-between; margin-bottom: 8px; }
+.journey ol { list-style: none; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
 .journey li { opacity: 0.35; transition: opacity 0.4s, color 0.4s; }
 .journey li.on { opacity: 1; color: var(--accent); }
-.journey__bar { height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
-.journey__bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.journey__bar { width: 2px; height: 100%; background: rgba(255,255,255,.14); border-radius: 2px; overflow: hidden; }
+.journey__bar i { display: block; width: 100%; height: 0; background: var(--accent); }
 
 .whisper {
-  position: fixed; z-index: 10; left: 50%; bottom: 7vh; transform: translateX(-50%);
-  font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase;
-  color: #cfc8bd; white-space: nowrap;
+  position: fixed; z-index: 11; left: 50%; top: 16px; transform: translateX(-50%);
+  font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: #f3ede2; white-space: nowrap;
+  padding: 10px 22px; border-radius: 30px;
+  background: rgba(10, 9, 8, 0.72);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 30px -10px rgba(0,0,0,.6);
   opacity: 0; transition: opacity 0.8s ease;
   pointer-events: none;
-  text-shadow: 0 0 12px rgba(0,0,0,.8);
 }
-.whisper.show { opacity: 0.85; }
+.whisper.show { opacity: 1; }
+html.locked .whisper { top: 64px; } /* below the "Screen locked" hint */
 
 .scroll-cue {
   position: fixed; z-index: 10; left: 50%; bottom: 84px; transform: translateX(-50%);
@@ -411,17 +418,14 @@ html.locked .lock-ui.show .ambience { pointer-events: auto; }
   display: flex; align-items: center; gap: 8px;
   font-weight: 800; font-size: 21px; letter-spacing: -0.04em; color: #111;
 }
-.logo__word span {
-  background: linear-gradient(90deg, #7c4dff, #ff4f9a 60%, #ff9a3d);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.logo { gap: 3px; font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; letter-spacing: -0.06em; }
+.logo__word { font-size: 20px; color: #0f0f0f; }
 .logo sup { font-size: 9px; font-weight: 600; color: #888; letter-spacing: 0.05em; align-self: flex-start; margin-top: 4px; }
 .logo__mark {
-  width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-  background: conic-gradient(from 210deg, #7c4dff, #ff4f9a, #ff9a3d, #7c4dff);
-  box-shadow: 0 4px 14px -4px rgba(124, 77, 255, .6), inset 0 1px 0 rgba(255,255,255,.4);
+  width: 29px; height: 20px; border-radius: 6px / 6px; display: grid; place-items: center;
+  background: #ff0033;
 }
-.logo__mark svg { width: 16px; height: 16px; fill: #fff; }
+.logo__mark svg { width: 14px; height: 14px; fill: #fff; }
 
 /* video column is as wide as the video; the recommendations take all the rest */
 .stage { --vid: min(calc((100vh - 56px - 230px) * 16 / 9), calc(100vw - 232px - 380px)); }

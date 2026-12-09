@@ -261,7 +261,18 @@
   let target = 0;       // raw — where the scrollbar is
   let locked = false;
   let lastWhisper = '';
+  let lastWhisperAt = 0;
   let lastRendered = -1;
+  let lampsOff = false;
+  let ending = []; // timers for the seat → "Enjoy." → lights-out ending
+
+  function say(msg) {
+    if (msg === lastWhisper) return;
+    whisper.classList.remove('show');
+    lastWhisper = msg;
+    lastWhisperAt = performance.now();
+    if (msg) setTimeout(() => { if (lastWhisper === msg) { whisper.textContent = msg; whisper.classList.add('show'); } }, 250);
+  }
 
   function readScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -315,7 +326,7 @@
     spill.style.height = to.height * 1.1 + 'px';
 
     // d) floor lights: they switch on one by one as you walk
-    const glow = ease((p - 0.08) / 0.25) * (locked ? 0.15 : 1);
+    const glow = lampsOff ? 0 : ease((p - 0.08) / 0.25);
     const lit = Math.floor(clamp(p / 0.92) * LIGHTS);
     for (let i = 0; i < LIGHTS; i++) {
       const o = i < lit ? glow * (0.35 + 0.65 * (i / LIGHTS)) : 0;
@@ -325,18 +336,17 @@
 
     // e) little cues: where you are, what just went quiet
     journey.classList.toggle('show', p > 0.3 && !locked);
-    journeyFill.style.width = (p * 100).toFixed(1) + '%';
+    journeyFill.style.height = (p * 100).toFixed(1) + '%';
     let current = 0;
     journeySteps.forEach((li, i) => { if (p >= parseFloat(li.dataset.at)) current = i; });
     journeySteps.forEach((li, i) => li.classList.toggle('on', i === current));
 
-    let msg = '';
-    for (const [at, text] of WHISPERS) if (p >= at) msg = text;
-    if (locked || p < 0.06) msg = '';
-    if (msg !== lastWhisper) {
-      whisper.classList.remove('show');
-      lastWhisper = msg;
-      if (msg) setTimeout(() => { whisper.textContent = msg; whisper.classList.add('show'); }, 250);
+    // (while the seat → "Enjoy." ending plays, the captions are timed instead)
+    if (!locked) {
+      let msg = '';
+      for (const [at, text] of WHISPERS) if (p >= at) msg = text;
+      if (p < 0.06) msg = '';
+      say(msg);
     }
 
   }
@@ -396,6 +406,22 @@
     render(1);
     showControls();
 
+    // Ending: let "Find your seat" stay a moment, then "Enjoy.",
+    // then the aisle lamps go out and the captions fade.
+    const seatMsg = WHISPERS[WHISPERS.length - 1][1];
+    const shownFor = lastWhisper === seatMsg ? performance.now() - lastWhisperAt : 0;
+    const hold = Math.max(0, 2600 - shownFor);
+    ending = [
+      setTimeout(() => say(seatMsg), 0),
+      setTimeout(() => {
+        say('Enjoy.');
+        lampsOff = true;
+        document.documentElement.classList.add('lamps-off');
+        render(1);
+      }, hold),
+      setTimeout(() => say(''), hold + 3200),
+    ];
+
     if (hallKey === '4dx') {
       fourDxRumble();
       const again = () => {
@@ -410,6 +436,11 @@
 
   function unlock() {
     locked = false;
+    ending.forEach(clearTimeout);
+    ending = [];
+    lampsOff = false;
+    document.documentElement.classList.remove('lamps-off');
+    say('');
     clearTimeout(rumbleTimer);
     clearTimeout(idleTimer);
     document.documentElement.classList.remove('locked', 'idle');

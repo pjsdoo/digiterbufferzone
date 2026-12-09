@@ -211,8 +211,8 @@
       linkInput.focus();
       // little shake on the ticket to say "not yet"
       ticket.animate(
-        [{ transform: 'rotate(-2deg) translateX(0)' }, { transform: 'rotate(-2deg) translateX(-8px)' },
-         { transform: 'rotate(-2deg) translateX(8px)' }, { transform: 'rotate(-2deg) translateX(0)' }],
+        [{ transform: 'rotate(-1deg) translateX(0)' }, { transform: 'rotate(-1deg) translateX(-8px)' },
+         { transform: 'rotate(-1deg) translateX(8px)' }, { transform: 'rotate(-1deg) translateX(0)' }],
         { duration: 300 }
       );
       return;

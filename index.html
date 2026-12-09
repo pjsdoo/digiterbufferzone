@@ -16,14 +16,14 @@
   <header class="marquee">
     <p class="marquee__kicker">Now admitting</p>
     <h1 class="marquee__title">The Digital Buffer Zone</h1>
-    <p class="marquee__sub">Leave the noise in the lobby. Walk the dark corridor. Watch one thing, fully.</p>
   </header>
 
   <main class="box-office">
-    <!-- ======== LEFT: the form (check-in gate) ======== -->
+    <!-- ======== TOP: the form (check-in gate) in two columns ======== -->
     <form class="gate" id="gate" novalidate>
+      <!-- left: link + auditorium -->
+      <div class="gate__col">
       <div class="step">
-        <span class="step__num">01</span>
         <label class="step__label" for="link">Paste a YouTube link</label>
       </div>
       <div class="field">
@@ -34,16 +34,17 @@
       <p class="hint" id="link-hint">Works with watch, youtu.be, shorts and embed links.</p>
 
       <div class="step">
-        <span class="step__num">02</span>
         <span class="step__label">Choose your auditorium</span>
       </div>
       <div class="halls" id="halls" role="radiogroup" aria-label="Auditorium type">
         <!-- filled by ticket.js -->
       </div>
       <p class="hall-blurb" id="hall-blurb"></p>
+      </div>
 
+      <!-- right: seat map -->
+      <div class="gate__col">
       <div class="step">
-        <span class="step__num">03</span>
         <span class="step__label">Pick your seat</span>
       </div>
       <div class="seatmap" id="seatmap">
@@ -58,14 +59,10 @@
         </div>
       </div>
       <p class="hall-blurb" id="seat-blurb"></p>
-
-      <button type="submit" class="issue" id="issue">
-        <span>Ticket Issue</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </button>
+      </div>
     </form>
 
-    <!-- ======== RIGHT: live ticket preview ======== -->
+    <!-- ======== BELOW: live ticket preview (long, landscape) ======== -->
     <section class="ticket-wrap" aria-label="Your ticket">
       <div class="ticket" id="ticket">
         <div class="ticket__main">
@@ -74,10 +71,12 @@
             <span class="ticket__code" id="t-code">2D</span>
           </div>
 
+          <div class="ticket__body">
           <div class="ticket__poster" id="t-poster">
             <span class="ticket__poster-empty">Your feature appears here</span>
           </div>
 
+          <div class="ticket__info">
           <div class="ticket__grid">
             <div><span class="k">Hall</span><span class="v" id="t-hall">Standard</span></div>
             <div><span class="k">Screen</span><span class="v" id="t-ratio">1.78 : 1</span></div>
@@ -88,6 +87,8 @@
           </div>
 
           <p class="ticket__feature">Feature ID <span id="t-id">— — —</span></p>
+          </div>
+          </div>
         </div>
 
         <div class="ticket__perf" aria-hidden="true"></div>
@@ -99,6 +100,10 @@
         </div>
       </div>
       <p class="ticket-caption">Your ticket updates as you choose.</p>
+      <button type="submit" form="gate" class="issue" id="issue">
+        <span>Ticket Issue</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
     </section>
   </main>
 

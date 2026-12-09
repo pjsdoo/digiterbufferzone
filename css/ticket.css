@@ -20,9 +20,7 @@ html, body { min-height: 100%; }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   color: var(--ink);
   overflow-x: hidden;
   transition: background 0.6s ease;
@@ -54,27 +52,29 @@ body {
   letter-spacing: 0.04em;
   line-height: 1;
   margin: 10px 0 12px;
-  text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);
 }
-.marquee__sub { color: var(--muted); font-size: 15px; }
 
 /* ---------- Layout ---------- */
 .box-office {
   max-width: 1120px;
   margin: 0 auto;
   padding: 16px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+/* ---------- Form: two columns (link + hall | seats) ---------- */
+.gate {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 56px;
   align-items: start;
 }
-
-/* ---------- Form ---------- */
-.gate { display: flex; flex-direction: column; }
+.gate__col { display: flex; flex-direction: column; min-width: 0; }
 
 .step { display: flex; align-items: baseline; gap: 12px; margin: 8px 0 12px; }
 .step:not(:first-child) { margin-top: 32px; }
-.step__num { font-family: 'Space Mono', monospace; color: var(--accent); font-size: 13px; transition: color 0.4s; }
 .step__label { font-weight: 600; font-size: 17px; }
 
 .field { position: relative; }
@@ -220,8 +220,8 @@ body {
 .seatmap__legend .seat { width: 12px; flex: none; cursor: default; pointer-events: none; }
 
 .issue {
-  margin-top: 36px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  display: flex; margin: 28px auto 0; min-width: 280px;
+  align-items: center; justify-content: center; gap: 12px;
   padding: 18px 24px;
   font: 700 15px 'Inter', sans-serif;
   letter-spacing: 0.12em; text-transform: uppercase;
@@ -238,7 +238,7 @@ body {
 .issue:disabled { opacity: 0.6; cursor: default; }
 
 /* ---------- Ticket ---------- */
-.ticket-wrap { position: sticky; top: 32px; perspective: 1200px; }
+.ticket-wrap { perspective: 1200px; width: 100%; max-width: 920px; margin: 0 auto; }
 
 .ticket {
   --paper-bg: var(--paper);
@@ -246,7 +246,7 @@ body {
   color: var(--paper-ink);
   border-radius: 14px;
   filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
-  transform: rotate(-2deg);
+  transform: rotate(-1deg);
   transition: transform 0.5s cubic-bezier(.2,.8,.2,1);
   position: relative;
 }
@@ -275,8 +275,11 @@ body {
   background: var(--paper-ink); color: var(--accent);
 }
 
+/* landscape ticket: poster on the left, details on the right */
+.ticket__body { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 22px; align-items: center; margin-top: 16px; }
+.ticket__info { min-width: 0; }
 .ticket__poster {
-  margin: 16px 0;
+  margin: 0;
   aspect-ratio: 16 / 9;
   border-radius: 6px;
   background: repeating-linear-gradient(135deg, #e5dac4 0 10px, #ece3d0 10px 20px);
@@ -402,8 +405,9 @@ body {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .box-office { grid-template-columns: 1fr; gap: 40px; padding: 8px 16px 60px; }
-  .ticket-wrap { position: relative; top: 0; order: -1; }
+  .box-office { gap: 40px; padding: 8px 16px 60px; }
+  .gate { grid-template-columns: 1fr; gap: 8px; }
+  .ticket__body { grid-template-columns: 1fr; }
   .marquee { padding-top: 40px; }
 }
 @media (max-width: 460px) {

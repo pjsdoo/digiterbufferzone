@@ -42,7 +42,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 | Page passes the ID to the next page | `theater.html?v=VIDEO_ID&hall=imax&seat=G9` |
 | Scroll = buffer corridor, distractions fade and fly away | `render()` in `js/theater.js`. Every `.noise` element has its own start point (`data-start`) and direction (`data-fly`) |
 | Entry speed set by the user's scroll speed | The visible progress follows the scrollbar smoothly, so slow scrolling means a slow walk in |
-| Subtle cues of getting closer to focus | Floor lights that switch on one by one, the Lobby → Corridor → Doors → Seat bar, and short whispered captions |
+| Subtle cues of getting closer to focus | Floor lights that switch on one by one, a vertical Lobby → Corridor → Doors → Seat bar on the right, and short captions at the top. At the seat, "Find your seat" stays a moment, then "Enjoy." appears and the aisle lamps switch off |
 | Only the video remains, the screen locks | At the end the page stops scrolling and the video sits alone in the chosen ratio. **Esc** steps back out, **Space** plays or pauses |
 | Feedback: user-controlled "good" distractions (popcorn sounds, cinema white noise) | Cinema ambience dock in the seat: Hall hum, Crowd and Popcorn, plus a volume slider. Crowd and Popcorn play the real recordings on a seamless loop: each pass starts 4 seconds before the previous one ends and the two crossfade |
 
