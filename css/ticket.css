@@ -186,6 +186,10 @@ body {
   font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted);
 }
 .seat-aisle { flex: 0 1 12px; }
+.seat-gap { flex: 0 1 20px; min-width: 0; visibility: hidden; }
+.seatmap__rows.wide .seat-gap { flex-basis: 30px; }
+.seat-cross { height: 10px; }
+.seatmap__source { margin-top: 8px; text-align: center; font-size: 10px; color: #6b655c; min-height: 12px; }
 .seat {
   flex: 0 1 20px;
   min-width: 0;

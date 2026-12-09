@@ -49,7 +49,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 ## Easy things to change
 
 - **Add a hall:** add an entry to `HALLS` in `js/shared.js`. It appears on the ticket page automatically.
-- **Seat layout of a hall:** change `seats: { rows, blocks }` in `HALLS` (`blocks` are the seats between aisles). How many are taken: the `24` in `isSeatTaken()`.
+- **Seat layout of a hall:** change `seats: { rows, blocks, missing, breakAfter }` in `HALLS` (`blocks` are the seats between aisles, `missing` marks spots with no seat, `breakAfter` adds a cross aisle). IMAX, ScreenX and Dolby are scaled down from CGV Yongsan IMAX, CGV Wangsimni ScreenX and Megabox COEX Dolby Cinema. How many are taken: the `24` in `isSeatTaken()`.
 - **Corridor length:** change `height: 700vh` on `body` in `css/theater.css`.
 - **How quickly each distraction disappears:** change `DUR` in `js/theater.js`.
 - **Crossfade length / sound levels:** `CROSSFADE` and `LEVELS` at the top of `js/ambience.js`.

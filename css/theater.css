@@ -231,17 +231,17 @@ html.idle, html.idle * { cursor: none !important; }
 /* ScreenX side walls */
 .wing {
   position: fixed; z-index: 7; top: 50%;
-  height: 70vh; width: 22vw;
+  height: 88vh; width: 30vw;
   background-size: cover; background-position: center;
-  filter: blur(26px) saturate(1.4) brightness(0.75);
+  filter: blur(12px) saturate(1.5) brightness(0.95);
   opacity: 0;
   pointer-events: none;
   transition: opacity 1.5s ease;
 }
-.wing--l { left: 0; transform: translateY(-50%) perspective(600px) rotateY(38deg); transform-origin: left center; }
-.wing--r { right: 0; transform: translateY(-50%) perspective(600px) rotateY(-38deg); transform-origin: right center; }
-body[data-hall='screenx'].in-seat .wing { opacity: 0.55; animation: wing-breathe 7s ease-in-out infinite; }
-@keyframes wing-breathe { 50% { filter: blur(30px) saturate(1.6) brightness(0.95); } }
+.wing--l { left: 0; transform: translateY(-50%) perspective(900px) rotateY(32deg); transform-origin: left center; }
+.wing--r { right: 0; transform: translateY(-50%) perspective(900px) rotateY(-32deg); transform-origin: right center; }
+body[data-hall='screenx'].in-seat .wing { opacity: 0.9; animation: wing-breathe 7s ease-in-out infinite; }
+@keyframes wing-breathe { 50% { filter: blur(16px) saturate(1.7) brightness(1.1); } }
 
 /* corridor floor lights */
 .aisle {

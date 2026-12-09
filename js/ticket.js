@@ -76,15 +76,18 @@
   /* ---------- Seat map ---------- */
   const rowsEl = $('#seat-rows');
   const seatBlurb = $('#seat-blurb');
+  const seatSource = $('#seat-source');
 
   function buildSeatMap(key, wanted) {
-    const { rows, blocks, wide } = HALLS[key].seats;
+    const { rows, blocks, wide, breakAfter, source } = HALLS[key].seats;
     const total = blocks.reduce((a, b) => a + b, 0);
     rowsEl.innerHTML = '';
     rowsEl.classList.toggle('wide', !!wide);
     rowsEl.style.setProperty('--cols', total);
 
-    [...rows].forEach((row) => {
+    seatSource.textContent = source ? `Layout scaled down from ${source}.` : '';
+
+    [...rows].forEach((row, ri) => {
       const line = document.createElement('div');
       line.className = 'seat-row';
       line.innerHTML = `<span class="seat-row__label">${row}</span>`;
@@ -92,6 +95,10 @@
       blocks.forEach((count, b) => {
         if (b > 0) line.appendChild(Object.assign(document.createElement('span'), { className: 'seat-aisle' }));
         for (let i = 0; i < count; i++, num++) {
+          if (!seatExists(key, ri, num)) {
+            line.appendChild(Object.assign(document.createElement('span'), { className: 'seat-gap' }));
+            continue;
+          }
           const seat = document.createElement('button');
           seat.type = 'button';
           seat.className = 'seat';
@@ -114,6 +121,7 @@
       });
       line.insertAdjacentHTML('beforeend', `<span class="seat-row__label">${row}</span>`);
       rowsEl.appendChild(line);
+      if (ri === breakAfter) rowsEl.appendChild(Object.assign(document.createElement('div'), { className: 'seat-cross' }));
     });
 
     // Keep the requested seat if it's free, otherwise suggest a good one:
@@ -126,7 +134,7 @@
       const row = rows[ri];
       const nums = Array.from({ length: total }, (_, i) => i + 1)
         .sort((a, b) => Math.abs(a - (total + 1) / 2) - Math.abs(b - (total + 1) / 2));
-      const free = nums.find((n) => !isSeatTaken(key, row, n));
+      const free = nums.find((n) => seatExists(key, ri, n) && !isSeatTaken(key, row, n));
       if (free) return selectSeat(row + free);
     }
   }

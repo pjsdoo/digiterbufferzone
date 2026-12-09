@@ -14,7 +14,7 @@ const HALLS = {
     accent: '#e8c27a',
     blurb: 'The classic hall. Familiar 16:9 screen, warm house lights.',
     // Seat map: rows from the screen backwards, seats per block (aisles between)
-    seats: { rows: 'ABCDEFGH', blocks: [3, 8, 3] },
+    seats: { rows: 'ABCDEFG', blocks: [2, 9, 2] },
   },
   imax: {
     name: 'IMAX',
@@ -23,7 +23,14 @@ const HALLS = {
     ratioLabel: '1.43 : 1',
     accent: '#3fa9ff',
     blurb: 'A towering, nearly square screen that fills your whole view.',
-    seats: { rows: 'ABCDEFGHIJ', blocks: [4, 10, 4] },
+    // Scaled down from CGV Yongsan IMAX (16 rows, ~45 wide). The far
+    // outer seats only start halfway back, like the real hall.
+    seats: {
+      rows: 'ABCDEFGHIJK',
+      blocks: [1, 8, 10, 8, 1],
+      missing: (r, b) => (b === 0 || b === 4) && r < 6,
+      source: 'CGV Yongsan I\'Park Mall IMAX',
+    },
   },
   screenx: {
     name: 'ScreenX',
@@ -32,7 +39,8 @@ const HALLS = {
     ratioLabel: '270° wings',
     accent: '#b67bff',
     blurb: 'The picture spills onto the side walls around you.',
-    seats: { rows: 'ABCDEFG', blocks: [2, 8, 2] },
+    // Scaled down from CGV Wangsimni ScreenX (10 rows, 4 | 12 | 4)
+    seats: { rows: 'ABCDEFGH', blocks: [3, 10, 3], source: 'CGV Wangsimni ScreenX' },
   },
   '4dx': {
     name: '4DX',
@@ -51,8 +59,19 @@ const HALLS = {
     ratioLabel: '2.39 : 1 scope',
     accent: '#d9e3ea',
     blurb: 'Ultra-wide scope screen in perfect black.',
-    // fewer, wider recliners
-    seats: { rows: 'ABCDEF', blocks: [2, 6, 2], wide: true },
+    // Scaled down from Megabox COEX Dolby Cinema (18 rows, 8 | 8 | 8):
+    // tapered front corners, a cross aisle, and a short back section
+    // where the middle block has only a couple of rows.
+    seats: {
+      rows: 'ABCDEFGHIJKLM',
+      blocks: [5, 5, 5],
+      breakAfter: 8,
+      missing: (r, b, i, count) =>
+        (b === 0 && ((r === 0 && i < 2) || (r === 1 && i < 1) || (r === 12 && i === 0))) ||
+        (b === 2 && ((r === 0 && i >= count - 2) || (r === 1 && i >= count - 1) || (r === 12 && i === count - 1))) ||
+        (b === 1 && r >= 11),
+      source: 'Megabox COEX Dolby Cinema',
+    },
   },
 };
 
@@ -101,7 +120,20 @@ function parseSeat(hallKey, text) {
   const total = hall.seats.blocks.reduce((a, b) => a + b, 0);
   const num = Number(m[2]);
   if (rowIndex < 0 || num < 1 || num > total) return null;
+  if (!seatExists(hallKey, rowIndex, num)) return null;
   return { row: m[1], num, rowIndex, id: m[1] + num };
+}
+
+// Some halls have gaps (no seat at that spot), set by seats.missing().
+function seatExists(hallKey, rowIndex, num) {
+  const { blocks, missing } = HALLS[hallKey].seats;
+  if (!missing) return true;
+  let n = num;
+  for (let b = 0; b < blocks.length; b++) {
+    if (n <= blocks[b]) return !missing(rowIndex, b, n - 1, blocks[b]);
+    n -= blocks[b];
+  }
+  return false;
 }
 
 // How close a row is to the screen: 1 = front row, 0 = back row.
