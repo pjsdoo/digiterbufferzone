@@ -139,7 +139,7 @@ const Ambience = (function () {
 
     return () => {
       clearInterval(timer);
-      const t = ctx.currentTime + 1.5;
+      const t = ctx.currentTime + 2.4;
       sources.forEach((s) => { try { s.stop(t); } catch (e) {} });
     };
   }
@@ -169,7 +169,7 @@ const Ambience = (function () {
         stopped = true;
         g.gain.cancelScheduledValues(ctx.currentTime);
         g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
+        g.gain.linearRampToValueAtTime(0, ctx.currentTime + 2.2);
         if (stopInner) stopInner();
       },
     };
@@ -264,7 +264,7 @@ const Ambience = (function () {
         stop: () => {
           clearTimeout(popcornTimer);
           g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
-          g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+          g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.8);
         },
       };
     },
@@ -283,15 +283,32 @@ const Ambience = (function () {
       Object.values(FILES).forEach((url) => loadBuffer(url).catch(() => {}));
     },
 
-    toggle(name) {
+    // start / stop one sound (both fade); safe to call twice
+    start(name) {
       ensureContext();
-      if (layers[name]) {
-        layers[name].stop();
-        delete layers[name];
-        return false;
-      }
-      layers[name] = builders[name]();
+      if (!layers[name]) layers[name] = builders[name]();
+    },
+    stop(name) {
+      if (!layers[name]) return;
+      layers[name].stop();
+      delete layers[name];
+    },
+    isOn(name) { return !!layers[name]; },
+
+    toggle(name) {
+      if (layers[name]) { this.stop(name); return false; }
+      this.start(name);
       return true;
+    },
+
+    // extra fader on top of the slider, used for the corridor walk (0–1)
+    setLevel(name, v) {
+      if (!ctx) return;
+      const g = buses[name].gain;
+      const target = volumes[name] * v;
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setValueAtTime(g.value, ctx.currentTime);
+      g.linearRampToValueAtTime(target, ctx.currentTime + 0.3);
     },
 
     // each sound has its own volume (0–1)

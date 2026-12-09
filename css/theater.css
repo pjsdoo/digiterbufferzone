@@ -368,6 +368,7 @@ html.locked .lock-ui.show .ambience { pointer-events: auto; }
   padding: 6px 12px; border-radius: 20px; cursor: pointer;
 }
 .amb[aria-pressed='true'] { background: var(--accent); color: #111; border-color: var(--accent); }
+body.leaving { opacity: 0; transition: opacity 1.2s ease; }
 .amb-item { display: flex; align-items: center; gap: 6px; padding-right: 6px; }
 .amb-vol { width: 64px; accent-color: var(--accent); opacity: 0.45; transition: opacity 0.3s; }
 .amb[aria-pressed='true'] + .amb-vol { opacity: 1; }

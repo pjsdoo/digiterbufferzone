@@ -353,6 +353,8 @@
       n.el.style.visibility = t >= 0.999 ? 'hidden' : '';
     }
 
+    corridorSound(p);
+
     // b) the room gets darker
     dark.style.opacity = ease((p - 0.04) / 0.72).toFixed(3);
 
@@ -495,6 +497,14 @@
     screen.classList.add('final');
     Ambience.preload(); // get the crowd & popcorn recordings ready
     render(1);
+
+    // Sound: the lobby crowd fades away, hall hum and popcorn fade in
+    Ambience.stop('crowd');
+    ['hum', 'popcorn'].forEach((n) => {
+      Ambience.start(n);
+      const btn = document.querySelector(`.amb[data-sound="${n}"]`);
+      if (btn) btn.setAttribute('aria-pressed', 'true');
+    });
     showControls();
 
     // Ending: let "Find your seat" stay a moment, then "Enjoy.",
@@ -527,6 +537,7 @@
 
   function unlock() {
     locked = false;
+    backToCorridorSound();
     ending.forEach(clearTimeout);
     ending = [];
     lampsOff = false;
@@ -553,7 +564,34 @@
     }
   });
 
-  /* ---------- 8. Ambience dock ---------- */
+  /* ---------- 8. Ambience ----------
+     Corridor: the lobby crowd murmurs, getting quieter the further you walk.
+     Seat: crowd fades out; hall hum + popcorn fade in (adjustable in the dock).
+     Back to the corridor or leaving: hum + popcorn fade out, crowd returns. */
+  let lastCrowdLevel = -1;
+  function corridorSound(p) {
+    if (locked) return;
+    const level = Math.round((1 - 0.75 * ease(p / 0.95)) * 20) / 20;
+    if (level !== lastCrowdLevel) { lastCrowdLevel = level; Ambience.setLevel('crowd', level); }
+  }
+  function backToCorridorSound() {
+    ['hum', 'popcorn'].forEach((n) => {
+      Ambience.stop(n);
+      const btn = document.querySelector(`.amb[data-sound="${n}"]`);
+      if (btn) btn.setAttribute('aria-pressed', 'false');
+    });
+    lastCrowdLevel = -1;
+    Ambience.start('crowd');
+  }
+  // fade everything out before going back to the box office
+  $('#leave').addEventListener('click', (e) => {
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    Ambience.stopAll();
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = href; }, 1400);
+  });
+
   $$('.amb').forEach((btn) => {
     btn.addEventListener('click', () => {
       const on = Ambience.toggle(btn.dataset.sound);
@@ -571,6 +609,8 @@
   function enterLobby() {
     if (!intro || intro.classList.contains('gone')) return;
     intro.classList.add('gone');
+    Ambience.start('crowd'); // the click lets the browser play sound
+    Ambience.setLevel('crowd', 1);
     document.documentElement.classList.remove('intro-on');
     setTimeout(() => intro.remove(), 900);
   }
