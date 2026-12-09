@@ -223,7 +223,7 @@ html.idle, html.idle * { cursor: none !important; }
 .screen iframe, .screen #player { width: 100%; height: 100%; display: block; border: 0; }
 /* IMAX: the 16:9 film fills the taller 1.43 : 1 screen top to bottom
    (centred, the sides run past the frame) instead of getting black bars */
-body[data-hall='imax'] .screen iframe {
+body[data-hall='imax'] .screen iframe#player {
   width: calc(100% * (16 / 9) / 1.43);
   margin-left: calc((100% - 100% * (16 / 9) / 1.43) / 2);
 }
