@@ -11,6 +11,8 @@ const Ambience = (function () {
   let ctx = null;
   let master = null;
   const layers = {};       // name -> { gain, stop() }
+  const buses = {};        // name -> GainNode: each sound's own volume slider
+  const volumes = { hum: 0.6, crowd: 0.6, popcorn: 0.6 };
   let popcornTimer = null;
 
   const FILES = { crowd: 'audio/crowd.mp3', popcorn: 'audio/popcorn.mp3' };
@@ -22,8 +24,13 @@ const Ambience = (function () {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain();
-      master.gain.value = 0.45;
+      master.gain.value = 0.75;
       master.connect(ctx.destination);
+      Object.keys(volumes).forEach((name) => {
+        buses[name] = ctx.createGain();
+        buses[name].gain.value = volumes[name];
+        buses[name].connect(master);
+      });
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
@@ -141,7 +148,7 @@ const Ambience = (function () {
   // falling back to the synthesised version if the file can't be loaded.
   function recordedLayer(name, synth) {
     const g = ctx.createGain();
-    g.connect(master);
+    g.connect(buses[name]);
     fadeIn(g, LEVELS[name], 1.5);
     let stopped = false;
     let stopInner = null;
@@ -176,10 +183,20 @@ const Ambience = (function () {
       lp.type = 'lowpass';
       lp.frequency.value = 260;
       const g = ctx.createGain();
-      src.connect(lp).connect(g).connect(master);
+      src.connect(lp).connect(g).connect(buses.hum);
       fadeIn(g, 0.55);
       src.start();
-      return { gain: g, stop: () => src.stop(ctx.currentTime + 1.2) };
+      return {
+        gain: g,
+        // fade out gently instead of cutting off
+        stop: () => {
+          const t = ctx.currentTime;
+          g.gain.cancelScheduledValues(t);
+          g.gain.setValueAtTime(g.gain.value, t);
+          g.gain.linearRampToValueAtTime(0, t + 1.8);
+          src.stop(t + 1.9);
+        },
+      };
     },
 
     crowd() {
@@ -197,7 +214,7 @@ const Ambience = (function () {
       lfoGain.gain.value = 0.08;
       lfo.connect(lfoGain).connect(g.gain);
 
-      src.connect(bp).connect(g).connect(master);
+      src.connect(bp).connect(g).connect(buses.crowd);
       fadeIn(g, 0.22);
       src.start();
       lfo.start();
@@ -210,7 +227,7 @@ const Ambience = (function () {
     popcorn() {
       const g = ctx.createGain();
       g.gain.value = 0.9;
-      g.connect(master);
+      g.connect(buses.popcorn);
       const crunchBuf = noiseBuffer('white', 0.2);
 
       function crunch(when) {
@@ -244,7 +261,11 @@ const Ambience = (function () {
 
       return {
         gain: g,
-        stop: () => { clearTimeout(popcornTimer); g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5); },
+        stop: () => {
+          clearTimeout(popcornTimer);
+          g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+        },
       };
     },
   };
@@ -273,25 +294,32 @@ const Ambience = (function () {
       return true;
     },
 
-    setVolume(v) {
-      ensureContext();
-      master.gain.linearRampToValueAtTime(v, ctx.currentTime + 0.2);
+    // each sound has its own volume (0–1)
+    setVolume(name, v) {
+      volumes[name] = v;
+      if (!ctx) return;
+      const g = buses[name].gain;
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setValueAtTime(g.value, ctx.currentTime);
+      g.linearRampToValueAtTime(v, ctx.currentTime + 0.15);
     },
 
-    // 4DX seat thump — only audible if the audio context is already running
-    rumble() {
+    // 4DX seat rumble — only audible if the audio context is already running.
+    // attack: seconds to build up (0.05 = a sudden thump, 3 = a slow swell)
+    rumble({ attack = 0.05, length = 1, strength = 0.9 } = {}) {
       if (!ctx || ctx.state !== 'running') return;
+      const t = ctx.currentTime;
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(55, ctx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(28, ctx.currentTime + 0.9);
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1);
+      o.frequency.setValueAtTime(attack > 0.5 ? 38 : 55, t);
+      o.frequency.exponentialRampToValueAtTime(28, t + length);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(strength, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + length);
       o.connect(g).connect(master);
-      o.start();
-      o.stop(ctx.currentTime + 1.05);
+      o.start(t);
+      o.stop(t + length + 0.05);
     },
 
     stopAll() {

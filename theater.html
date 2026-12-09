@@ -176,10 +176,18 @@
     </div>
     <div class="ambience" id="ambience">
       <span class="ambience__title">Cinema ambience</span>
-      <button type="button" class="amb" data-sound="hum" aria-pressed="false">Hall hum</button>
-      <button type="button" class="amb" data-sound="crowd" aria-pressed="false">Crowd</button>
-      <button type="button" class="amb" data-sound="popcorn" aria-pressed="false">Popcorn</button>
-      <label class="amb-vol">Vol <input type="range" id="amb-vol" min="0" max="100" value="45" /></label>
+      <div class="amb-item">
+        <button type="button" class="amb" data-sound="hum" aria-pressed="false">Hall hum</button>
+        <input type="range" class="amb-vol" data-sound="hum" min="0" max="100" value="60" aria-label="Hall hum volume" />
+      </div>
+      <div class="amb-item">
+        <button type="button" class="amb" data-sound="crowd" aria-pressed="false">Crowd</button>
+        <input type="range" class="amb-vol" data-sound="crowd" min="0" max="100" value="60" aria-label="Crowd volume" />
+      </div>
+      <div class="amb-item">
+        <button type="button" class="amb" data-sound="popcorn" aria-pressed="false">Popcorn</button>
+        <input type="range" class="amb-vol" data-sound="popcorn" min="0" max="100" value="60" aria-label="Popcorn volume" />
+      </div>
     </div>
     <p class="lock-hint" id="lock-hint">Screen locked · press <kbd>Esc</kbd> to step back into the corridor</p>
   </div>

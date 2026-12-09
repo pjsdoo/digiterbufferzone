@@ -362,8 +362,9 @@ html.locked .lock-ui.show .ambience { pointer-events: auto; }
   padding: 6px 12px; border-radius: 20px; cursor: pointer;
 }
 .amb[aria-pressed='true'] { background: var(--accent); color: #111; border-color: var(--accent); }
-.amb-vol { display: flex; align-items: center; gap: 6px; margin-left: 6px; color: #888; }
-.amb-vol input { width: 80px; accent-color: var(--accent); }
+.amb-item { display: flex; align-items: center; gap: 6px; padding-right: 6px; }
+.amb-vol { width: 64px; accent-color: var(--accent); opacity: 0.45; transition: opacity 0.3s; }
+.amb[aria-pressed='true'] + .amb-vol { opacity: 1; }
 
 .lock-hint {
   position: absolute; left: 50%; top: 22px; transform: translateX(-50%);

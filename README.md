@@ -44,7 +44,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 | Entry speed set by the user's scroll speed | The visible progress follows the scrollbar smoothly, so slow scrolling means a slow walk in |
 | Subtle cues of getting closer to focus | Floor lights that switch on one by one, a vertical Lobby → Corridor → Doors → Seat bar on the right, and short captions at the top. At the seat, "Find your seat" stays a moment, then "Enjoy." appears and the aisle lamps switch off |
 | Only the video remains, the screen locks | At the end the page stops scrolling and the video sits alone in the chosen ratio. **Esc** steps back out, **Space** plays or pauses |
-| Feedback: user-controlled "good" distractions (popcorn sounds, cinema white noise) | Cinema ambience dock in the seat: Hall hum, Crowd and Popcorn, plus a volume slider. Crowd and Popcorn play the real recordings on a seamless loop: each pass starts 4 seconds before the previous one ends and the two crossfade |
+| Feedback: user-controlled "good" distractions (popcorn sounds, cinema white noise) | Cinema ambience dock in the seat: Hall hum, Crowd and Popcorn, each with its own volume slider (every sound fades in and out). Crowd and Popcorn play the real recordings on a seamless loop: each pass starts 4 seconds before the previous one ends and the two crossfade |
 
 ## Easy things to change
 

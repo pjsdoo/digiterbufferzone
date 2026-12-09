@@ -430,14 +430,60 @@
     }, 3000);
   }
 
-  function fourDxRumble() {
-    ['#screen', '#spill', '#aisle-l', '#aisle-r'].forEach((s) => {
-      const el = $(s);
-      el.classList.remove('rumble');
-      void el.offsetWidth; // restart the animation
-      el.classList.add('rumble');
+  /* 4DX motion: a few different kinds of movement, picked at random.
+     Each one is a list of keyframes (x, y in px, tilt in deg) over a duration. */
+  const SHAKE_TARGETS = ['#screen', '#spill', '#aisle-l', '#aisle-r'];
+
+  function jitter(steps, amp, envelope) {
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const k = envelope(i / steps) * amp;
+      const last = i === 0 || i === steps;
+      frames.push({
+        translate: last ? '0px 0px' : `${((Math.random() * 2 - 1) * k).toFixed(1)}px ${((Math.random() * 2 - 1) * k).toFixed(1)}px`,
+      });
+    }
+    return frames;
+  }
+
+  const MOTIONS = {
+    // a sudden jolt that dies away
+    jolt: () => ({ frames: jitter(12, 6, (t) => 1 - t), duration: 900, sound: { attack: 0.05, length: 1 } }),
+    // slowly builds up, peaks, then settles: like the engine of a car warming up
+    swell: () => ({ frames: jitter(60, 7, (t) => Math.sin(Math.PI * Math.pow(t, 0.8))), duration: 4800, sound: { attack: 2.6, length: 4.6, strength: 0.7 } }),
+    // a slow sway left and right, like turning a corner
+    sway: () => ({
+      frames: [0, 0.25, 0.5, 0.75, 1].map((t, i) => ({
+        translate: `${[0, -10, 8, -5, 0][i]}px 0px`,
+        rotate: `${[0, -0.6, 0.5, -0.3, 0][i]}deg`,
+      })),
+      duration: 3400, easing: 'ease-in-out', sound: { attack: 1.2, length: 3, strength: 0.5 },
+    }),
+    // a dip: the seat drops and comes back up
+    drop: () => ({
+      frames: [{ translate: '0px 0px' }, { translate: '0px 12px', offset: 0.25 }, { translate: '0px -3px', offset: 0.6 }, { translate: '0px 0px' }],
+      duration: 1300, easing: 'ease-out', sound: { attack: 0.08, length: 1.2 },
+    }),
+    // two or three quick bumps in a row, like a bumpy road
+    bumps: () => {
+      const n = 2 + Math.floor(Math.random() * 2);
+      const frames = [{ translate: '0px 0px' }];
+      for (let i = 0; i < n; i++) {
+        frames.push({ translate: `${(Math.random() * 4 - 2).toFixed(1)}px -6px`, offset: (i + 0.3) / n });
+        frames.push({ translate: '0px 2px', offset: (i + 0.6) / n });
+      }
+      frames.push({ translate: '0px 0px' });
+      return { frames, duration: 650 * n, sound: { attack: 0.05, length: 0.6 * n, strength: 0.7 } };
+    },
+  };
+
+  function fourDxRumble(kind) {
+    const names = Object.keys(MOTIONS);
+    const m = MOTIONS[kind || names[Math.floor(Math.random() * names.length)]]();
+    SHAKE_TARGETS.forEach((sel) => {
+      $(sel).animate(m.frames, { duration: m.duration, easing: m.easing || 'linear' });
     });
-    Ambience.rumble();
+    Ambience.rumble(m.sound);
   }
 
   function lock() {
@@ -468,9 +514,9 @@
     ];
 
     if (hallKey === '4dx') {
-      fourDxRumble();
+      fourDxRumble('swell');
       const again = () => {
-        rumbleTimer = setTimeout(() => { if (locked) { fourDxRumble(); again(); } }, 20000 + Math.random() * 20000);
+        rumbleTimer = setTimeout(() => { if (locked) { fourDxRumble(); again(); } }, 14000 + Math.random() * 16000);
       };
       again();
     }
@@ -514,7 +560,9 @@
       btn.setAttribute('aria-pressed', String(on));
     });
   });
-  $('#amb-vol').addEventListener('input', (e) => Ambience.setVolume(e.target.value / 100));
+  $$('.amb-vol').forEach((r) => {
+    r.addEventListener('input', () => Ambience.setVolume(r.dataset.sound, r.value / 100));
+  });
 
   /* ---------- Go ---------- */
   /* ---------- Intro: the "scroll slowly" message comes first ---------- */

@@ -67,7 +67,8 @@
     blurb.textContent = hall.blurb;
 
     // The poster on the ticket takes the screen's shape (capped for scope)
-    $('#t-poster').style.aspectRatio = String(Math.max(hall.ratio, 1.6));
+    // (never narrower than 16:9, so the picture fits by height with room at the sides)
+    $('#t-poster').style.aspectRatio = String(Math.max(hall.ratio, 16 / 9));
 
     // Every hall has its own seat layout
     buildSeatMap(key);
@@ -168,17 +169,29 @@
     if (videoId) {
       hint.textContent = 'Feature found. Your seat is ready.';
       hint.classList.add('ok');
-      $('#t-id').textContent = videoId;
-      poster.style.backgroundImage = `url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`;
+      setPosterImage(poster, videoId);
       poster.classList.add('has-img');
     } else {
       hint.textContent = raw.trim()
         ? "That doesn't look like a YouTube link yet."
         : 'Works with watch, youtu.be, shorts and embed links.';
-      $('#t-id').textContent = '— — —';
       poster.style.backgroundImage = '';
       poster.classList.remove('has-img');
     }
+  }
+
+  // Use YouTube's 16:9 thumbnails (no black bars baked in): the sharp one
+  // if the video has it, otherwise the medium one that always exists.
+  function setPosterImage(poster, id) {
+    const big = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+    const small = `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
+    poster.style.backgroundImage = `url(${small})`;
+    const probe = new Image();
+    probe.onload = () => {
+      // YouTube answers a missing maxres with a 120px grey placeholder
+      if (probe.naturalWidth > 200 && videoId === id) poster.style.backgroundImage = `url(${big})`;
+    };
+    probe.src = big;
   }
 
   linkInput.addEventListener('input', readLink);
@@ -195,16 +208,6 @@
     $('#t-date').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase();
     $('#t-time').textContent = show.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-    $('#t-no').textContent = 'No. ' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
-
-    // Random barcode
-    const bc = $('#t-barcode');
-    bc.innerHTML = '';
-    for (let i = 0; i < 18; i++) {
-      const bar = document.createElement('i');
-      bar.style.width = (1 + Math.floor(Math.random() * 3)) + 'px';
-      bc.appendChild(bar);
-    }
   }
 
   /* ---------- Ticket Issue ---------- */
