@@ -302,6 +302,8 @@ body {
   background-repeat: no-repeat;
   background-position: center;
 }
+/* IMAX: the taller frame is filled by the picture (centred, sides trimmed) */
+.ticket[data-hall] .ticket__poster.has-img[data-fit='fill'] { background-size: cover; }
 .ticket__poster-empty { font-size: 12px; color: #8a7f6c; }
 
 .ticket__grid {

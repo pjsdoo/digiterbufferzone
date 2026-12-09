@@ -67,8 +67,9 @@
     blurb.textContent = hall.blurb;
 
     // The poster on the ticket takes the screen's shape (capped for scope)
-    // (never narrower than 16:9, so the picture fits by height with room at the sides)
-    $('#t-poster').style.aspectRatio = String(Math.max(hall.ratio, 16 / 9));
+    // IMAX is taller (1.43), Dolby wider (2.39), the rest 16:9
+    $('#t-poster').style.aspectRatio = String(hall.ratio);
+    $('#t-poster').dataset.fit = hall.ratio < 16 / 9 ? 'fill' : 'fit';
 
     // Every hall has its own seat layout
     buildSeatMap(key);
