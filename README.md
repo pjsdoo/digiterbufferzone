@@ -55,3 +55,5 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 - **Crossfade length / sound levels:** `CROSSFADE` and `LEVELS` at the top of `js/ambience.js`.
 - **Swap a sound:** replace the file in `audio/` and keep the same name, or change `FILES` in `js/ambience.js`.
 - **The fake comments and recommendations:** edit `COMMENTS` and `REC_TITLES` in `js/theater.js`.
+
+**After changing a CSS or JS file**, bump the `?v=` number on its `<link>`/`<script>` tag in `index.html` and `theater.html`, so browsers load the new file instead of a cached one.
