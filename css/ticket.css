@@ -295,7 +295,8 @@ body {
 }
 .ticket__poster.has-img .ticket__poster-empty { display: none; }
 /* whole picture, centred; wide screens leave dark margins at the sides */
-.ticket__poster.has-img {
+.ticket .ticket__poster.has-img,
+.ticket[data-hall] .ticket__poster.has-img {
   background-color: #15130f;
   background-size: contain;
   background-repeat: no-repeat;
