@@ -645,3 +645,21 @@ html.returning, html.returning body { overflow: hidden; }
 @media (max-width: 700px) {
   .rm { width: 250px; }
 }
+
+/* ================= BACK FROM ANOTHER TAB ================= */
+.warm {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(8,7,6,.62);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility .9s;
+  cursor: pointer;
+}
+.warm.show { opacity: 1; visibility: visible; }
+.warm__text { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 6vw, 64px); letter-spacing: .04em; color: #f3ede2; text-shadow: 0 0 40px rgba(232,194,122,.35); }
+.warm__sub { font-size: 13px; color: #9b9388; }
+.warm__sub kbd { font-family: 'Space Mono', monospace; border: 1px solid #555; border-radius: 4px; padding: 0 5px; }
+html.idle .warm { cursor: pointer !important; }
+
+.return__kept { margin-top: 6px; font-size: 13px; color: #9b9388; opacity: 0; transition: opacity 1.2s ease; }
+.return__kept.show { opacity: 1; }

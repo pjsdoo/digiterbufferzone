@@ -189,3 +189,30 @@ function saveTasks(list) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+/* ---------- Ticket archive ----------
+   Every finished visit keeps its ticket: date, film, hall, seat,
+   the to-dos you closed on the way in, and how long you rested. */
+const ARCHIVE_KEY = 'dbz.archive';
+
+function loadArchive() {
+  try {
+    const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function addToArchive(entry) {
+  const list = loadArchive();
+  list.unshift(entry);
+  try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list.slice(0, 60))); } catch (e) {}
+}
+
+function formatRest(ms) {
+  const min = Math.round(ms / 60000);
+  if (ms < 60000) return Math.max(1, Math.round(ms / 1000)) + ' sec';
+  if (min < 60) return min + ' min';
+  return Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') + ' min';
+}

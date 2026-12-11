@@ -21,6 +21,9 @@ index.html        Page 0: Today, an ordinary-looking to-do list that folds into 
 ticket.html       Page 1: Movie Ticket (input view + auditorium select + seat map)
 theater.html      Page 2: The Video Zone (theater view)
 css/today.css     to-do list styling and the fold-into-a-ticket animation
+archive.html      ticket archive
+css/archive.css   archive styling
+js/archive.js     flip through past tickets, detail view
 js/today.js       to-do logic (saved in localStorage), "That's a lot." prompt, the fold
 css/ticket.css    ticket styling, per-hall ticket designs, tear animation
 css/theater.css   fake video-site layout (grid/flexbox), darkness, screen, lock UI
@@ -38,7 +41,9 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 2. **Box office** (`ticket.html`): link, auditorium, seat, ticket.
 3. **Corridor** (`theater.html`): your own tasks pop up as notifications, ads, a note-to-self and a system alert. Everything else drifts away as you walk, but these you close yourself with their ✕. Until you do, they hold you at the start of the corridor (`GATE` in `js/theater.js`).
 4. **Seat**: move the mouse around too much and *"The person next to you is giving you a look."* (`NUDGES`, threshold in `trackFidget()`).
-5. **Leaving** (Leave theater, or when the film ends): the lights come up and your tasks come back one at a time, then *"Ready when you are."* and a way back to Today.
+5. **Stepping out to another tab** while in the seat pauses the film; coming back shows *"Your seat is still warm."* (click or Space to continue).
+6. **Leaving** (Leave theater, or when the film ends): the lights come up and your tasks come back one at a time, then *"Ready when you are."* and a way back to Today.
+7. **Ticket archive** (`archive.html`, linked from Today and the exit screen): every finished visit keeps its ticket in localStorage (`dbz.archive`): date, film, hall, seat, the to-dos you closed, and how long you rested. Flip through them (arrows, wheel or ← →) and click one to see it up close.
 
 ## How it matches the plan
 

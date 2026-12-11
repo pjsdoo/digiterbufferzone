@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theater.css?v=202612110300" />
+  <link rel="stylesheet" href="css/theater.css?v=202612110450" />
 </head>
 <body>
 
@@ -197,22 +197,30 @@
 
   <div class="notice" id="notice" hidden></div>
 
+  <!-- back from another tab -->
+  <div class="warm" id="warm" role="dialog" aria-label="Paused">
+    <p class="warm__text">Your seat is still warm.</p>
+    <p class="warm__sub">Click or press <kbd>Space</kbd> to continue</p>
+  </div>
+
   <!-- leaving: the lights come up and your list comes back, gently -->
   <div class="return" id="return" hidden>
     <div class="return__box">
       <p class="return__lead" id="return-lead">The lights come up.</p>
       <ul class="return__tasks" id="return-tasks"></ul>
       <p class="return__ready" id="return-ready">Ready when you are.</p>
+      <p class="return__kept" id="return-kept"></p>
       <div class="return__btns" id="return-btns">
         <a class="return__go" href="index.html?back=1">Back to today</a>
+        <a class="return__again" href="archive.html">Your tickets</a>
         <a class="return__again" id="again" href="ticket.html">Another screening</a>
       </div>
     </div>
   </div>
 
 
-  <script src="js/shared.js?v=202612110300"></script>
-  <script src="js/ambience.js?v=202612110300"></script>
-  <script src="js/theater.js?v=202612110300"></script>
+  <script src="js/shared.js?v=202612110450"></script>
+  <script src="js/ambience.js?v=202612110450"></script>
+  <script src="js/theater.js?v=202612110450"></script>
 </body>
 </html>

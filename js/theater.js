@@ -189,6 +189,7 @@
   const gateHint = $('#gate-hint');
   let remindersLeft = myTasks.length; // not closed yet (including not shown yet)
   let reminderQueue = myTasks.slice();
+  const closedTasks = []; // the to-dos you flicked away yourself
   let reminderTimer = null;
   let gateHintTimer = null;
 
@@ -269,6 +270,7 @@
     document.body.appendChild(note);
     setTimeout(() => note.remove(), 2200);
 
+    closedTasks.push(text);
     remindersLeft--;
     if (remindersLeft <= 0) {
       showGateHint('All of it can wait. Keep walking.', 2600);
@@ -746,6 +748,59 @@
     lastCrowdLevel = -1;
     Ambience.start('crowd');
   }
+  /* ---------- 8b. Stepping out to another tab ----------
+     Leave the tab while in your seat and the film pauses. Come back
+     and the seat has kept warm for you. */
+  const warm = $('#warm');
+  let pausedByTab = false;
+  function resumeFromWarm() {
+    if (!warm.classList.contains('show')) return;
+    warm.classList.remove('show');
+    if (pausedByTab) { try { player && player.playVideo && player.playVideo(); } catch (e) {} }
+    pausedByTab = false;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!locked || returning) return;
+    if (document.hidden) {
+      try {
+        pausedByTab = !!(player && player.getPlayerState && player.getPlayerState() === 1);
+        if (pausedByTab) player.pauseVideo();
+      } catch (e) { pausedByTab = false; }
+      Ambience.stopAll();
+    } else {
+      warm.classList.add('show');
+      ['hum', 'popcorn'].forEach((n) => {
+        const btn = document.querySelector(`.amb[data-sound="${n}"]`);
+        if (btn && btn.getAttribute('aria-pressed') === 'true') Ambience.start(n);
+      });
+    }
+  });
+  warm.addEventListener('click', resumeFromWarm);
+  document.addEventListener('keydown', (e) => {
+    if (warm.classList.contains('show') && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); resumeFromWarm(); }
+  }, true);
+
+  // How long you actually sat and rested (in the seat, tab in front)
+  let restMs = 0;
+  setInterval(() => { if (locked && !returning && !document.hidden) restMs += 1000; }, 1000);
+
+  function archiveVisit() {
+    if (!videoId) return;
+    const titleEl = $('#meta-title').textContent.trim();
+    const now = new Date();
+    addToArchive({
+      id: now.getTime().toString(36),
+      at: now.toISOString(),
+      v: videoId,
+      title: /^Loading/.test(titleEl) ? 'Your feature presentation' : titleEl,
+      channel: $('#meta-channel').textContent.trim(),
+      hall: hallKey,
+      seat: seat ? seat.id : '',
+      closed: closedTasks.slice(),
+      restMs,
+    });
+  }
+
   /* ---------- 9. Leaving: the lights come up ----------
      Leave theater, or the film ends: the sound fades, the room gets a
      little lighter, and your list comes back one task at a time,
@@ -754,6 +809,8 @@
   function showReturn() {
     if (returning) return;
     returning = true;
+    warm.classList.remove('show');
+    archiveVisit();
     Ambience.stopAll();
     try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {}
     clearTimeout(rumbleTimer);
@@ -780,7 +837,10 @@
     setTimeout(() => $('#return-lead').classList.add('show'), 900);
     items.forEach((li, i) => setTimeout(() => li.classList.add('show'), 2400 + i * STEP));
     const after = 2400 + items.length * STEP + (items.length ? 600 : 0);
+    $('#return-kept').textContent = videoId
+      ? `Your ticket is kept in your archive. You rested ${formatRest(restMs)}.` : '';
     setTimeout(() => $('#return-ready').classList.add('show'), after);
+    setTimeout(() => $('#return-kept').classList.add('show'), after + 500);
     setTimeout(() => $('#return-btns').classList.add('show'), after + 1000);
   }
   $('#leave').addEventListener('click', (e) => {

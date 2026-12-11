@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your tickets — The Digital Buffer Zone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/archive.css?v=202612110450" />
+</head>
+<body>
+  <a class="to-today" href="index.html?back=1">‹ Today</a>
+
+  <header class="head">
+    <p class="head__kicker">Ticket archive</p>
+    <h1>Your tickets</h1>
+    <p class="head__sum" id="sum"></p>
+  </header>
+
+  <main class="shelf">
+    <button type="button" class="nav nav--prev" id="prev" aria-label="Previous tickets">‹</button>
+    <div class="rail" id="rail" tabindex="0" aria-label="Past tickets"></div>
+    <button type="button" class="nav nav--next" id="next" aria-label="Next tickets">›</button>
+  </main>
+
+  <p class="empty" id="empty" hidden>No tickets yet.<br><a href="index.html">Your first break is waiting.</a></p>
+
+  <!-- one ticket, up close -->
+  <div class="detail" id="detail" hidden>
+    <div class="detail__card" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <button type="button" class="detail__x" id="d-close" aria-label="Close">✕</button>
+      <div class="detail__poster" id="d-poster"></div>
+      <div class="detail__body">
+        <div class="detail__top"><span class="brand">BUFFER ZONE CINEMA</span><span class="code" id="d-code"></span></div>
+        <h2 id="d-title"></h2>
+        <p class="detail__ch" id="d-channel"></p>
+        <div class="detail__grid">
+          <div><span class="k">Date</span><span class="v" id="d-date"></span></div>
+          <div><span class="k">Time</span><span class="v" id="d-time"></span></div>
+          <div><span class="k">Hall</span><span class="v" id="d-hall"></span></div>
+          <div><span class="k">Seat</span><span class="v" id="d-seat"></span></div>
+          <div class="wide"><span class="k">Rested</span><span class="v" id="d-rest"></span></div>
+        </div>
+        <p class="k">Set aside on the way in</p>
+        <ul class="detail__tasks" id="d-tasks"></ul>
+        <a class="detail__again" id="d-again" href="ticket.html">Watch it again</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js?v=202612110450"></script>
+  <script src="js/archive.js?v=202612110450"></script>
+</body>
+</html>

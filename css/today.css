@@ -141,3 +141,8 @@ body.night { background: var(--night); }
 @media (prefers-reduced-motion: reduce) {
   .paper, .task, .pause { animation: none !important; transition: none !important; }
 }
+
+/* quiet link to the ticket archive, top right like an app menu item */
+.archive-link { position: fixed; top: 20px; right: 22px; font-size: 13px; font-weight: 500; color: #8a8a8a; text-decoration: none; transition: opacity .6s; }
+.archive-link:hover { color: var(--ink); }
+body.folding .archive-link { opacity: 0; }
