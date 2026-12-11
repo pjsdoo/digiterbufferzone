@@ -867,16 +867,16 @@
     box.hidden = false;
     requestAnimationFrame(() => box.classList.add('on'));
 
-    const STEP = 750;
+    const STEP = 420;
     const items = Array.from(ul.children);
-    setTimeout(() => $('#return-lead').classList.add('show'), 900);
-    items.forEach((li, i) => setTimeout(() => li.classList.add('show'), 2400 + i * STEP));
-    const after = 2400 + items.length * STEP + (items.length ? 600 : 0);
+    setTimeout(() => $('#return-lead').classList.add('show'), 500);
+    items.forEach((li, i) => setTimeout(() => li.classList.add('show'), 1200 + i * STEP));
+    const after = 1200 + items.length * STEP + (items.length ? 300 : 0);
     $('#return-kept').textContent = videoId
       ? `Your ticket is kept in your archive. You rested ${formatRest(restMs)}.` : '';
     setTimeout(() => $('#return-ready').classList.add('show'), after);
-    setTimeout(() => $('#return-kept').classList.add('show'), after + 500);
-    setTimeout(() => $('#return-btns').classList.add('show'), after + 1000);
+    setTimeout(() => $('#return-kept').classList.add('show'), after + 300);
+    setTimeout(() => $('#return-btns').classList.add('show'), after + 500);
   }
   $('#leave').addEventListener('click', (e) => {
     e.preventDefault();

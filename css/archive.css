@@ -105,3 +105,14 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 }
 .stub__mood { margin-top: 6px; font-size: 12px; color: #6c655a; font-style: italic; }
 .detail__grid [hidden] { display: none; }
+
+/* start a new visit */
+.next {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+  background: var(--accent); color: #111; text-decoration: none;
+  font-weight: 600; font-size: 14px; padding: 11px 22px; border-radius: 999px;
+  transition: transform .1s, box-shadow .2s;
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.next:hover { transform: translateY(-1px); }
+.next:active { transform: scale(.97); }
