@@ -70,33 +70,44 @@ body.night { background: var(--night); }
   display: flex; align-items: center; gap: 12px;
   padding: 12px 2px; border-bottom: 1px solid var(--line);
   font-size: 15px;
-  animation: task-in .35s cubic-bezier(.2,.9,.3,1.2);
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  border-radius: 8px;
+  transition: background .12s;
 }
+.task.new { animation: task-in .3s cubic-bezier(.2,.9,.3,1.2); }
+.task:hover { background: #fafaf9; }
+.task:active .task__check { transform: scale(.88); }
+.task:focus-visible { outline: 2px solid #c9d8fb; outline-offset: 2px; }
 .task:last-child { border-bottom: 0; }
 .task__check {
   flex: none; width: 20px; height: 20px; border-radius: 50%;
-  border: 2px solid #cfcfcb; background: #fff; cursor: pointer;
+  border: 2px solid #cfcfcb; background: #fff;
   display: grid; place-items: center; color: #fff; font-size: 11px;
+  transition: background .1s, border-color .1s, transform .1s;
 }
 .task.done .task__check { background: var(--blue); border-color: var(--blue); }
+.task.done .task__check::after { content: '✓'; }
 .task__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .task.done .task__text { color: var(--sub); text-decoration: line-through; }
-.task__del { border: 0; background: none; color: #c4c4c0; font-size: 16px; cursor: pointer; padding: 2px 6px; opacity: 0; transition: opacity .2s; }
+.task__del { border: 0; background: none; color: #c4c4c0; font-size: 15px; cursor: pointer; padding: 6px 8px; border-radius: 6px; opacity: .35; transition: opacity .12s, background .12s; }
 .task:hover .task__del, .task__del:focus { opacity: 1; }
+.task__del:hover { background: #f0f0ee; color: #777; }
 @keyframes task-in { from { opacity: 0; transform: translateY(-6px); } }
 
 .count { margin-top: 14px; font-size: 12px; color: var(--sub); min-height: 1em; }
 
 /* ---------- "That's a lot." ---------- */
-.pause { text-align: center; animation: pause-in 1.2s ease both; }
+.pause { text-align: center; animation: pause-in .6s ease both; }
 .pause[hidden] { display: none; }
 .pause__text { font-size: 17px; line-height: 1.55; color: #55554f; }
 .pause__btn {
   margin-top: 16px; border: 0; border-radius: 999px; padding: 12px 26px;
   background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  transition: transform .2s;
+  transition: transform .1s, opacity .2s, background .2s;
 }
 .pause__btn:hover { transform: translateY(-1px); }
+.pause__btn:active { transform: scale(.97); }
+.pause__btn:disabled { opacity: .3; cursor: default; transform: none; }
 @keyframes pause-in { from { opacity: 0; transform: translateY(8px); } }
 
 .skip { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 12px; color: #a9a9a4; text-decoration: none; transition: opacity .6s; }
@@ -152,7 +163,8 @@ body.folding .archive-link { opacity: 0; }
   width: min(480px, 100%);
   background: var(--card); border-radius: 18px; padding: 22px 26px 24px;
   box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -12px rgba(0,0,0,.12);
-  animation: pause-in .9s ease both;
+  animation: pause-in .5s ease both;
+  text-align: left;
 }
 .checkin[hidden] { display: none; }
 .checkin__q { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
@@ -166,9 +178,20 @@ body.folding .archive-link { opacity: 0; }
 .ci__chips button {
   border: 1px solid var(--line); background: #fafaf9; color: var(--ink);
   border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer;
-  transition: background .2s, border-color .2s, color .2s;
+  transition: background .1s, border-color .1s, color .1s, transform .1s;
 }
+.ci__chips button:active { transform: scale(.96); }
 .ci__chips button:hover { border-color: #c9d8fb; }
 .ci__chips button[aria-checked="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .pause__line { margin-top: 10px; font-size: 14px; font-style: italic; color: #8a8a84; min-height: 1em; }
 .skip[hidden] { display: none; }
+
+/* buttons answer immediately on touch screens too */
+button, .task, input[type="range"] { touch-action: manipulation; }
+.add__btn:active { transform: scale(.96); }
+
+/* after "Take a break": the list steps back a little, the check-in comes forward */
+body.checking .paper__list { opacity: .45; pointer-events: none; transition: opacity .4s; }
+.checkin__line { margin-top: 14px; font-size: 14px; font-style: italic; color: #a5a5a0; min-height: 1.4em; transition: color .3s; }
+.checkin__line.on { color: #55554f; }
+.checkin__go { display: block; margin: 14px auto 0; }

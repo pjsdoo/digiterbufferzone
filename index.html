@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/today.css?v=202612110625" />
+  <link rel="stylesheet" href="css/today.css?v=202612110640" />
 </head>
 <body>
   <!-- Page 0 — an ordinary to-do app. Nothing here hints at a cinema yet. -->
@@ -41,12 +41,17 @@
       </div>
     </div>
 
-    <!-- a short mood check-in, right after the list -->
+    <section class="pause" id="pause" hidden>
+      <p class="pause__text" id="pause-text">That's a lot.<br>Step away from it for a while.</p>
+      <button type="button" class="pause__btn" id="break">Take a break</button>
+    </section>
+
+    <!-- a short mood check-in, after "Take a break" and before the fold -->
     <section class="checkin" id="checkin" hidden aria-label="Mood check-in">
-      <p class="checkin__q">Quick check-in. How are you, really?</p>
+      <p class="checkin__q">Before you go: how are you, really?</p>
       <div class="ci">
         <span class="ci__label">Energy</span>
-        <div class="ci__scale"><span>Drained</span><input type="range" id="energy" min="0" max="100" value="50" aria-label="Energy, drained to wired" /><span>Wired</span></div>
+        <div class="ci__scale"><span>Wired</span><input type="range" id="energy" min="0" max="100" value="50" aria-label="Energy, wired to drained" /><span>Drained</span></div>
       </div>
       <div class="ci">
         <span class="ci__label">Head</span>
@@ -60,12 +65,8 @@
           <button type="button" role="radio" aria-checked="false" data-need="escape">Escape</button>
         </div>
       </div>
-    </section>
-
-    <section class="pause" id="pause" hidden>
-      <p class="pause__text" id="pause-text">That's a lot.<br>Step away from it for a while.</p>
-      <p class="pause__line" id="pause-line"></p>
-      <button type="button" class="pause__btn" id="break">Take a break</button>
+      <p class="checkin__line" id="mood-line">Pick what you need to go on.</p>
+      <button type="button" class="pause__btn checkin__go" id="go" disabled>Step away</button>
     </section>
   </main>
 
@@ -74,7 +75,7 @@
 
   <div class="curtain" id="curtain" aria-hidden="true"><p>Leave it here for now.</p></div>
 
-  <script src="js/shared.js?v=202612110625"></script>
-  <script src="js/today.js?v=202612110625"></script>
+  <script src="js/shared.js?v=202612110640"></script>
+  <script src="js/today.js?v=202612110640"></script>
 </body>
 </html>
