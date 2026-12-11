@@ -86,18 +86,31 @@
   function schedulePause() {
     clearTimeout(pauseTimer);
     if (stage !== 'list') return;
-    if (!tasks.length) { pause.hidden = true; return; }
+    if (!tasks.length) { pause.classList.remove('show'); return; }
     pauseTimer = setTimeout(showPause, back ? 500 : 1100);
   }
 
   function showPause() {
     if (!tasks.length || stage !== 'list') return;
     const n = tasks.length;
-    pauseText.innerHTML = back ? "Need another break?<br>The door is always open." :
-      n >= 3 ? "That's a lot.<br>Step away from it for a while." :
-      n === 2 ? "That's plenty to carry.<br>Step away from it for a while." :
-                'Even one thing can fill your head.<br>Step away from it for a while.';
-    pause.hidden = false;
+    const [first, second] = back ? ['Need another break?', 'The door is always open.'] :
+      n >= 3 ? ["That's a lot.", 'Step away from it for a while.'] :
+      n === 2 ? ["That's plenty to carry.", 'Step away from it for a while.'] :
+                ['Even one thing can fill your head.', 'Step away from it for a while.'];
+    const l1 = pauseText.querySelector('.pl--1');
+    if (pause.classList.contains('show') && l1.textContent !== first) {
+      // already showing: let the first line dissolve into the new one
+      l1.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 400, easing: 'ease' })
+        .onfinish = () => {
+          l1.textContent = first;
+          l1.animate([{ opacity: 0, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 900, easing: 'ease' });
+        };
+    } else {
+      l1.textContent = first;
+    }
+    pauseText.querySelector('.pl--2').textContent = second;
+    // the words come in one at a time, slowly, like an exhale
+    pause.classList.add('show');
   }
 
   $('#add').addEventListener('submit', (e) => {

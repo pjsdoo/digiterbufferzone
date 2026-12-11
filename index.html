@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/today.css?v=202612110640" />
+  <link rel="stylesheet" href="css/today.css?v=202612110705" />
 </head>
 <body>
   <!-- Page 0 — an ordinary to-do app. Nothing here hints at a cinema yet. -->
@@ -41,8 +41,8 @@
       </div>
     </div>
 
-    <section class="pause" id="pause" hidden>
-      <p class="pause__text" id="pause-text">That's a lot.<br>Step away from it for a while.</p>
+    <section class="pause" id="pause" aria-live="polite">
+      <p class="pause__text" id="pause-text"><span class="pl pl--1">That's a lot.</span><span class="pl pl--2">Step away from it for a while.</span></p>
       <button type="button" class="pause__btn" id="break">Take a break</button>
     </section>
 
@@ -75,7 +75,7 @@
 
   <div class="curtain" id="curtain" aria-hidden="true"><p>Leave it here for now.</p></div>
 
-  <script src="js/shared.js?v=202612110640"></script>
-  <script src="js/today.js?v=202612110640"></script>
+  <script src="js/shared.js?v=202612110705"></script>
+  <script src="js/today.js?v=202612110705"></script>
 </body>
 </html>
