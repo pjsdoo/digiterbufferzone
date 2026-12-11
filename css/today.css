@@ -122,7 +122,7 @@ body.night { background: var(--night); }
 
 /* step 1: the writing fades */
 .paper.folding .paper__list { opacity: 0; filter: blur(3px); }
-.paper.folding ~ .pause, body.folding .skip { opacity: 0; transition: opacity .5s; }
+.paper.folding ~ .pause, .paper.folding ~ .checkin, body.folding .skip { opacity: 0; transition: opacity .5s; }
 /* step 2: it becomes a ticket */
 .paper.ticket { background: var(--ticket); border-radius: 12px; box-shadow: 0 30px 50px -10px rgba(0,0,0,.55); }
 .paper.ticket .paper__ticket { opacity: 1; }
@@ -146,3 +146,29 @@ body.night { background: var(--night); }
 .archive-link { position: fixed; top: 20px; right: 22px; font-size: 13px; font-weight: 500; color: #8a8a8a; text-decoration: none; transition: opacity .6s; }
 .archive-link:hover { color: var(--ink); }
 body.folding .archive-link { opacity: 0; }
+
+/* ---------- mood check-in ---------- */
+.checkin {
+  width: min(480px, 100%);
+  background: var(--card); border-radius: 18px; padding: 22px 26px 24px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -12px rgba(0,0,0,.12);
+  animation: pause-in .9s ease both;
+}
+.checkin[hidden] { display: none; }
+.checkin__q { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.ci { padding: 10px 0; border-top: 1px solid var(--line); }
+.ci__label { display: block; font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.ci__scale { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #55554f; }
+.ci__scale span { flex: none; width: 56px; }
+.ci__scale span:last-child { text-align: right; }
+.ci__scale input { flex: 1; accent-color: var(--blue); }
+.ci__chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ci__chips button {
+  border: 1px solid var(--line); background: #fafaf9; color: var(--ink);
+  border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.ci__chips button:hover { border-color: #c9d8fb; }
+.ci__chips button[aria-checked="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pause__line { margin-top: 10px; font-size: 14px; font-style: italic; color: #8a8a84; min-height: 1em; }
+.skip[hidden] { display: none; }

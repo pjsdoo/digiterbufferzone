@@ -216,3 +216,65 @@ function formatRest(ms) {
   if (min < 60) return min + ' min';
   return Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') + ' min';
 }
+
+/* ---------- Mood check-in ----------
+   Asked on the Today page, after the list. Three answers:
+     energy 0 (Drained) … 1 (Wired)
+     head   0 (Quiet)   … 1 (Noisy)
+     need   'silence' | 'company' | 'escape'
+   They pick a recommended hall, the corridor length, the light colour,
+   the seat sounds, and one line written for you. */
+const MOOD_KEY = 'dbz.mood';
+
+function loadMood() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MOOD_KEY) || 'null');
+    return m && typeof m.energy === 'number' ? m : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveMood(m) {
+  try {
+    if (m) localStorage.setItem(MOOD_KEY, JSON.stringify(m));
+    else localStorage.removeItem(MOOD_KEY);
+  } catch (e) {}
+}
+
+const NEEDS = { silence: 'Silence', company: 'Company', escape: 'Escape' };
+
+function moodWords(m) {
+  if (!m) return null;
+  const energy = m.energy < 0.35 ? 'Drained' : m.energy > 0.65 ? 'Wired' : 'Steady';
+  const head = m.head < 0.35 ? 'Quiet head' : m.head > 0.65 ? 'Noisy head' : 'Busy head';
+  return { energy, head, need: NEEDS[m.need] || '' };
+}
+
+function recommendedHall(m) {
+  if (!m) return null;
+  if (m.energy < 0.4 && m.need === 'silence') return 'dolby';
+  if (m.energy > 0.6 && m.need === 'escape') return '4dx';
+  if (m.need === 'company') return 'screenx';
+  return 'standard';
+}
+
+// The light in the hall: warm amber when you're drained, cool blue when wired
+function moodLight(m) {
+  if (!m) return null;
+  if (m.energy < 0.4) return '#ffb35c';
+  if (m.energy > 0.6) return '#6fb7ff';
+  return null; // in between: the hall's own colour
+}
+
+function moodLine(m) {
+  if (!m) return '';
+  if (m.energy < 0.35) return "You've been running all day. Sit down.";
+  if (m.energy > 0.65 && m.head > 0.65) return "Everything's switched on. Let's switch some of it off.";
+  if (m.energy > 0.65) return "You're still buzzing. Let it settle somewhere dark.";
+  if (m.head > 0.65) return 'Your head is loud. Leave the noise at the door.';
+  if (m.need === 'silence') return 'No one needs anything from you for a while.';
+  if (m.need === 'company') return "You don't have to be alone with it. Others are watching too.";
+  if (m.need === 'escape') return 'Somewhere else, for a little while.';
+  return 'Nothing to do here but watch.';
+}

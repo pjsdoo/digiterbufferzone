@@ -23,6 +23,19 @@
   const closeness = seat ? seatCloseness(hallKey, seat) : 0.5;
   const seatScale = seat ? lerp(0.8, 1.14, closeness) : 1;
 
+  // The mood check-in from the Today page (null if it was skipped)
+  const mood = loadMood();
+  if (mood) {
+    // a noisier head = a longer corridor (more to leave behind)
+    document.body.style.height = Math.round(lerp(600, 1100, mood.head)) + 'vh';
+    // drained = warm amber light, wired = cool blue
+    const light = moodLight(mood);
+    if (light) {
+      document.documentElement.style.setProperty('--light', light);
+      document.documentElement.classList.add('mood-light');
+    }
+  }
+
   document.body.dataset.hall = hallKey;
   document.documentElement.style.setProperty('--accent', hall.accent);
   $('#hall-badge').textContent = hall.name + ' · ' + hall.ratioLabel + (seat ? ' · Seat ' + seat.id : '');
@@ -184,7 +197,20 @@
      but these you have to close yourself, by hand. Until you do,
      they hold you at the start of the corridor. */
   const GATE = 0.3; // where the reminders stop you
-  const myTasks = loadTasks().filter((t) => !t.done && t.text.trim()).slice(0, 10);
+  const EXTRA = [
+    { app: 'Mail', icon: '✉', color: '#0a84ff', text: '37 unread emails', sub: '3 marked urgent' },
+    { app: 'Messages', icon: '💬', color: '#34c759', text: 'Group chat: 58 new messages', sub: '"did anyone finish the…"' },
+    { app: 'Screen Time', icon: '⏳', color: '#5e5ce6', text: 'Your screen time is up 23% this week', sub: 'Daily average 7h 12m' },
+    { app: 'Calendar', icon: '📅', color: '#ff3b30', text: 'Tomorrow: 9:00 meeting', sub: 'Prepare slides?' },
+  ];
+  const tasksIn = loadTasks().filter((t) => !t.done && t.text.trim()).slice(0, 10);
+  // a noisy head brings extra pings along (up to 4), mixed in with your tasks
+  const extras = mood ? EXTRA.slice(0, Math.round(mood.head * 4)) : [];
+  const myTasks = [];
+  for (let i = 0; i < Math.max(tasksIn.length, extras.length); i++) {
+    if (tasksIn[i]) myTasks.push(tasksIn[i]);
+    if (extras[i]) myTasks.push({ text: extras[i].text, extra: extras[i] });
+  }
   const remindersEl = $('#reminders');
   const gateHint = $('#gate-hint');
   let remindersLeft = myTasks.length; // not closed yet (including not shown yet)
@@ -231,9 +257,14 @@
     const tilt = (Math.random() * 4 - 2).toFixed(1);
     box.dataset.tilt = tilt;
     box.style.setProperty('--tilt', tilt + 'deg');
-    box.innerHTML = reminderHtml(kind, text.text) +
+    const x = text.extra;
+    if (x) box.className = 'rm rm--notif';
+    box.innerHTML = (x
+      ? `<div class="rm__app"><i style="background:${x.color}">${x.icon}</i>${x.app}<small>now</small></div>
+         <b class="rm__text">${escapeHtml(x.text)}</b><span class="rm__sub">${escapeHtml(x.sub)}</span>`
+      : reminderHtml(kind, text.text)) +
       `<button type="button" class="rm__x" aria-label="Close reminder: ${escapeHtml(text.text)}">✕</button>`;
-    box.querySelector('.rm__x').addEventListener('click', (e) => closeReminder(box, text.text, e));
+    box.querySelector('.rm__x').addEventListener('click', (e) => closeReminder(box, x ? null : text.text, e));
     remindersEl.appendChild(box);
     bell++;
     $('#bell-count').textContent = bell > 9 ? '9+' : bell;
@@ -264,13 +295,13 @@
     // a small note where it was
     const note = document.createElement('span');
     note.className = 'rm-wait';
-    note.textContent = 'It can wait.';
+    note.textContent = text ? 'It can wait.' : 'Not now.';
     note.style.left = r.left + r.width / 2 + 'px';
     note.style.top = r.top + r.height / 2 + 'px';
     document.body.appendChild(note);
     setTimeout(() => note.remove(), 2200);
 
-    closedTasks.push(text);
+    if (text) closedTasks.push(text);
     remindersLeft--;
     if (remindersLeft <= 0) {
       showGateHint('All of it can wait. Keep walking.', 2600);
@@ -634,8 +665,10 @@
     render(1);
 
     // Sound: the lobby crowd fades away, hall hum and popcorn fade in
-    Ambience.stop('crowd');
-    ['hum', 'popcorn'].forEach((n) => {
+    // Silence: just the hum. Company: a little of the crowd stays with you.
+    const need = mood && mood.need;
+    if (need === 'company') Ambience.setLevel('crowd', 0.3); else Ambience.stop('crowd');
+    (need === 'silence' ? ['hum'] : ['hum', 'popcorn']).forEach((n) => {
       Ambience.start(n);
       const btn = document.querySelector(`.amb[data-sound="${n}"]`);
       if (btn) btn.setAttribute('aria-pressed', 'true');
@@ -773,6 +806,7 @@
         const btn = document.querySelector(`.amb[data-sound="${n}"]`);
         if (btn && btn.getAttribute('aria-pressed') === 'true') Ambience.start(n);
       });
+      if (mood && mood.need === 'company') { Ambience.start('crowd'); Ambience.setLevel('crowd', 0.3); }
     }
   });
   warm.addEventListener('click', resumeFromWarm);
@@ -798,6 +832,7 @@
       seat: seat ? seat.id : '',
       closed: closedTasks.slice(),
       restMs,
+      mood: mood ? { energy: mood.energy, head: mood.head, need: mood.need } : null,
     });
   }
 
@@ -861,6 +896,7 @@
   /* ---------- Go ---------- */
   /* ---------- Intro: the "scroll slowly" message comes first ---------- */
   const intro = $('#intro');
+  if (mood) $('#intro-mood').textContent = moodLine(mood);
   document.documentElement.classList.add('intro-on');
   function enterLobby() {
     if (!intro || intro.classList.contains('gone')) return;

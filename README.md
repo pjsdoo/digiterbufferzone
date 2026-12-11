@@ -38,6 +38,13 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 ## The flow
 
 1. **Today** (`index.html`): it looks like a plain to-do app. You write what you have to do today. Once you stop typing: *"That's a lot. Step away from it for a while."* → **Take a break** folds the list into a ticket and the lights go down.
+   Before that line, a short **mood check-in**: Energy (Drained ↔ Wired), Head (Quiet ↔ Noisy) and What you need (Silence / Company / Escape). Saved as `dbz.mood`; the rules are in `js/shared.js` (`recommendedHall`, `moodLight`, `moodLine`):
+   - recommended hall badge on the ticket page: Drained + Silence → Dolby, Wired + Escape → 4DX, Company → ScreenX, otherwise Standard (any hall can still be picked)
+   - a noisier head makes the corridor longer (600–1100vh) and brings up to 4 extra pings (mail, group chat…) that also have to be closed
+   - drained = warm amber light, wired = cool blue (floor lamps and the dark room)
+   - seat sounds: Silence = hall hum only, Company = a little of the crowd stays, otherwise hum + popcorn
+   - one line written for the mood, on Today and before entering the lobby
+   - the mood is saved with the ticket in the archive
 2. **Box office** (`ticket.html`): link, auditorium, seat, ticket.
 3. **Corridor** (`theater.html`): your own tasks pop up as notifications, ads, a note-to-self and a system alert. Everything else drifts away as you walk, but these you close yourself with their ✕. Until you do, they hold you at the start of the corridor (`GATE` in `js/theater.js`).
 4. **Seat**: move the mouse around too much and *"The person next to you is giving you a look."* (`NUDGES`, threshold in `trackFidget()`).

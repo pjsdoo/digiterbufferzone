@@ -35,6 +35,7 @@
         <div class="stub__top"><span>No. ${String(list.length - i).padStart(3, '0')}</span><span class="stub__code">${escapeHtml(hall.code)}</span></div>
         <div class="stub__thumb" style="background-image:${thumb(t.v)}"></div>
         <div class="stub__title">${escapeHtml(t.title || 'Your feature presentation')}</div>
+        ${moodWords(t.mood) ? `<div class="stub__mood">${escapeHtml(moodWords(t.mood).energy)} · ${escapeHtml(moodWords(t.mood).need)}</div>` : ''}
         <div class="stub__meta"><span>${day(t.at)}</span><span>${t.seat ? 'SEAT ' + escapeHtml(t.seat) : ''}</span></div>
       </div>
       <div class="stub__side">${formatRest(t.restMs || 0).toUpperCase()} RESTED</div>`;
@@ -90,6 +91,9 @@
     $('#d-hall').textContent = hall.name;
     $('#d-seat').textContent = t.seat || '—';
     $('#d-rest').textContent = formatRest(t.restMs || 0);
+    const w = moodWords(t.mood);
+    $('#d-mood-row').hidden = !w;
+    if (w) $('#d-mood').textContent = `${w.energy} · ${w.head} · Needed ${w.need.toLowerCase()}`;
     const ul = $('#d-tasks');
     ul.innerHTML = '';
     (t.closed && t.closed.length ? t.closed : [null]).forEach((x) => {

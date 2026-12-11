@@ -25,6 +25,11 @@
   let selectedSeat = null; // e.g. { row: 'F', num: 7, id: 'F7' }
   let videoId = null;
 
+  // From the mood check-in on the Today page: one hall gets a badge.
+  // It's only a suggestion; any hall can still be picked.
+  const mood = loadMood();
+  const recommended = recommendedHall(mood);
+
   /* ---------- Build the auditorium buttons ---------- */
   Object.entries(HALLS).forEach(([key, hall]) => {
     const btn = document.createElement('button');
@@ -47,6 +52,11 @@
       <span class="hall__name">${hall.name}</span>
       <span class="hall__ratio">${hall.ratioLabel}</span>`;
 
+    if (key === recommended) {
+      btn.classList.add('is-rec');
+      btn.insertAdjacentHTML('afterbegin', '<em class="hall__rec">Recommended for you</em>');
+      btn.title = moodLine(mood);
+    }
     btn.addEventListener('click', () => selectHall(key));
     hallsEl.appendChild(btn);
   });

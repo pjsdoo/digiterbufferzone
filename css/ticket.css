@@ -452,3 +452,11 @@ body {
 .to-today:hover { color: var(--ink); }
 .arrive { position: fixed; inset: 0; z-index: 60; background: var(--bg); pointer-events: none; transition: opacity 1.6s ease; }
 .arrive.gone { opacity: 0; }
+
+/* recommended by the mood check-in (a suggestion only) */
+.hall__rec {
+  position: absolute; top: -9px; right: 8px;
+  font-style: normal; font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--c); color: #111; padding: 2px 7px; border-radius: 999px;
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--c) 70%, transparent);
+}

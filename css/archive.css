@@ -103,3 +103,5 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   .detail__poster { min-height: 0; aspect-ratio: 16 / 9; }
   .nav { display: none; }
 }
+.stub__mood { margin-top: 6px; font-size: 12px; color: #6c655a; font-style: italic; }
+.detail__grid [hidden] { display: none; }
