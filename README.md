@@ -39,7 +39,7 @@ audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute origin
 
 1. **Today** (`index.html`): it looks like a plain to-do app. You write what you have to do today (the list starts empty on every visit; only "Back to today" from the theater keeps it). Once you stop typing: *"That's a lot. Step away from it for a while."* → **Take a break** folds the list into a ticket and the lights go down.
    After **Take a break**, a short **mood check-in** (then **Step away** starts the fold): Energy (Wired ↔ Drained), Head (Quiet ↔ Noisy) and What you need (Silence / Company / Escape). Saved as `dbz.mood`; the rules are in `js/shared.js` (`recommendedHall`, `moodLight`, `moodLine`):
-   - recommended hall badge on the ticket page: Drained + Silence → Dolby, Wired + Escape → 4DX, Company → ScreenX, otherwise Standard (any hall can still be picked)
+   - recommended hall badge on the ticket page: Drained + Silence → Dolby, Drained + Escape → IMAX, Wired + Escape → 4DX, Company → ScreenX, otherwise Standard (any hall can still be picked)
    - a noisier head makes the corridor longer (600–1100vh) and brings up to 4 extra pings (mail, group chat…) that also have to be closed
    - drained = warm amber light, wired = cool blue (floor lamps and the dark room)
    - seat sounds: Silence = hall hum only, Company = a little of the crowd stays, otherwise hum + popcorn

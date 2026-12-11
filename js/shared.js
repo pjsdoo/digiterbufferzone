@@ -254,6 +254,7 @@ function moodWords(m) {
 function recommendedHall(m) {
   if (!m) return null;
   if (m.energy < 0.4 && m.need === 'silence') return 'dolby';
+  if (m.energy < 0.4 && m.need === 'escape') return 'imax';
   if (m.energy > 0.6 && m.need === 'escape') return '4dx';
   if (m.need === 'company') return 'screenx';
   return 'standard';
