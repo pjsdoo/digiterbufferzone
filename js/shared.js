@@ -279,3 +279,38 @@ function moodLine(m) {
   if (m.need === 'escape') return 'Somewhere else, for a little while.';
   return 'Nothing to do here but watch.';
 }
+
+/* ---------- Lights off / on between pages ----------
+   Each page starts dark (the #veil in its HTML) and the lights come up
+   once fonts are in, so the loading is never seen. Ordinary links fade
+   the lights down before leaving. Links with their own transition call
+   preventDefault() and are left alone. */
+(function () {
+  const veil = document.getElementById('veil');
+  if (!veil) return;
+  let lit = false;
+  const lightsOn = () => {
+    if (lit) return;
+    lit = true;
+    requestAnimationFrame(() => { veil.style.opacity = '0'; });
+  };
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(() => setTimeout(lightsOn, 120));
+  setTimeout(lightsOn, 1800); // never keep the room dark for long
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.href === location.href || a.getAttribute('href').startsWith('#')) return;
+    e.preventDefault();
+    veil.style.pointerEvents = 'auto';
+    veil.style.opacity = '1';
+    setTimeout(() => { location.href = url.href; }, 650);
+  });
+
+  // back/forward from the browser's cache: lights straight back on
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) { veil.style.pointerEvents = 'none'; veil.style.opacity = '0'; }
+  });
+})();

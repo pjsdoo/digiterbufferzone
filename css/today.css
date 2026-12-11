@@ -213,9 +213,9 @@ body.checking .paper__list { opacity: .45; pointer-events: none; transition: opa
 /* ---------- after "Take a break": the house lights go down ----------
    The plain app slowly turns into the dark of the theater while
    the check-in asks how you are. */
-body.checking { background: var(--night); transition: background 2.2s ease; }
+body.checking { background: var(--night); transition: background .9s ease; }
 body.checking .paper { background: #1b1916; box-shadow: 0 0 0 1px #2c2925; }
-body.checking .paper__list { opacity: .35; color: #f3ede2; transition: opacity 1.6s ease, color 1.6s ease; }
+body.checking .paper__list { opacity: .35; color: #f3ede2; transition: opacity .9s ease, color .9s ease; }
 body.checking .add { background: transparent; border-color: #2c2925; }
 body.checking .add input { color: #f3ede2; }
 body.checking .task, body.checking .ci { border-color: #2c2925; }
