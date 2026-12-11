@@ -17,8 +17,11 @@ Pick one of these:
 ## Files
 
 ```
-index.html        Page 1: Movie Ticket (input view + auditorium select + seat map)
+index.html        Page 0: Today, an ordinary-looking to-do list that folds into a ticket
+ticket.html       Page 1: Movie Ticket (input view + auditorium select + seat map)
 theater.html      Page 2: The Video Zone (theater view)
+css/today.css     to-do list styling and the fold-into-a-ticket animation
+js/today.js       to-do logic (saved in localStorage), "That's a lot." prompt, the fold
 css/ticket.css    ticket styling, per-hall ticket designs, tear animation
 css/theater.css   fake video-site layout (grid/flexbox), darkness, screen, lock UI
 js/shared.js      auditorium settings, seat layouts + YouTube ID extraction (used by both pages)
@@ -28,6 +31,14 @@ js/ambience.js    cinema sounds: crowd & popcorn recordings looped with a crossf
 audio/crowd.mp3   theater crowd recording (full 2:24, volume-levelled)
 audio/popcorn.mp3 popcorn eating recording (a 1:30 cut from the 60-minute original, volume-levelled)
 ```
+
+## The flow
+
+1. **Today** (`index.html`): it looks like a plain to-do app. You write what you have to do today. Once you stop typing: *"That's a lot. Step away from it for a while."* → **Take a break** folds the list into a ticket and the lights go down.
+2. **Box office** (`ticket.html`): link, auditorium, seat, ticket.
+3. **Corridor** (`theater.html`): your own tasks pop up as notifications, ads, a note-to-self and a system alert. Everything else drifts away as you walk, but these you close yourself with their ✕. Until you do, they hold you at the start of the corridor (`GATE` in `js/theater.js`).
+4. **Seat**: move the mouse around too much and *"The person next to you is giving you a look."* (`NUDGES`, threshold in `trackFidget()`).
+5. **Leaving** (Leave theater, or when the film ends): the lights come up and your tasks come back one at a time, then *"Ready when you are."* and a way back to Today.
 
 ## How it matches the plan
 

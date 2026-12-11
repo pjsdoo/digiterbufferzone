@@ -3,113 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>The Digital Buffer Zone — Box Office</title>
+  <title>Today</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/ticket.css?v=202612090555" />
+  <link rel="stylesheet" href="css/today.css?v=202612110300" />
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
+  <!-- Page 0 — an ordinary to-do app. Nothing here hints at a cinema yet. -->
+  <main class="app">
+    <div class="paper" id="paper">
+      <div class="paper__list" id="paper-list">
+        <header class="head">
+          <p class="head__date" id="date"></p>
+          <h1>Today</h1>
+          <p class="head__sub" id="sub">What do you have to get done?</p>
+        </header>
 
-  <header class="marquee">
-    <p class="marquee__kicker">Now admitting</p>
-    <h1 class="marquee__title">The Digital Buffer Zone</h1>
-  </header>
+        <form class="add" id="add" autocomplete="off">
+          <span class="add__plus" aria-hidden="true">+</span>
+          <input id="task-input" type="text" maxlength="80" placeholder="Add a task, e.g. Finish the assignment" aria-label="Add a task" />
+          <button type="submit" class="add__btn">Add</button>
+        </form>
 
-  <main class="box-office">
-    <!-- ======== TOP: the form (check-in gate) in two columns ======== -->
-    <form class="gate" id="gate" novalidate>
-      <!-- left: link + auditorium -->
-      <div class="gate__col">
-      <div class="step">
-        <label class="step__label" for="link">Paste a YouTube link</label>
-      </div>
-      <div class="field">
-        <input id="link" name="link" type="text" autocomplete="off" spellcheck="false"
-               placeholder="https://www.youtube.com/watch?v=..." />
-        <button type="button" class="field__demo" id="demo">Try a sample</button>
-      </div>
-      <p class="hint" id="link-hint">Works with watch, youtu.be, shorts and embed links.</p>
-
-      <div class="step">
-        <span class="step__label">Choose your auditorium</span>
-      </div>
-      <div class="halls" id="halls" role="radiogroup" aria-label="Auditorium type">
-        <!-- filled by ticket.js -->
-      </div>
-      <p class="hall-blurb" id="hall-blurb"></p>
+        <ul class="tasks" id="tasks" aria-label="Today's tasks"></ul>
+        <p class="count" id="count"></p>
       </div>
 
-      <!-- right: seat map -->
-      <div class="gate__col">
-      <div class="step">
-        <span class="step__label">Pick your seat</span>
-      </div>
-      <div class="seatmap" id="seatmap">
-        <div class="seatmap__screen"><span>Screen</span></div>
-        <div class="seatmap__rows" id="seat-rows" role="radiogroup" aria-label="Seats">
-          <!-- filled by ticket.js -->
+      <!-- the same piece of paper, folded into an admission ticket -->
+      <div class="paper__ticket" aria-hidden="true">
+        <div class="pt__main">
+          <span class="pt__brand">BUFFER ZONE CINEMA</span>
+          <b class="pt__title">A short break</b>
+          <span class="pt__line" id="pt-line">Everything on your list can wait outside.</span>
         </div>
-        <div class="seatmap__legend" aria-hidden="true">
-          <span><i class="seat"></i>Available</span>
-          <span><i class="seat" data-taken></i>Taken</span>
-          <span><i class="seat" aria-checked="true"></i>Your seat</span>
-        </div>
-        <p class="seatmap__source" id="seat-source"></p>
+        <div class="pt__stub">ADMIT ONE</div>
       </div>
-      <p class="hall-blurb" id="seat-blurb"></p>
-      </div>
-    </form>
+    </div>
 
-    <!-- ======== BELOW: live ticket preview (long, landscape) ======== -->
-    <section class="ticket-wrap" aria-label="Your ticket">
-      <div class="ticket" id="ticket">
-        <div class="ticket__main">
-          <div class="ticket__top">
-            <span class="ticket__brand">BUFFER ZONE CINEMA</span>
-            <span class="ticket__code" id="t-code">2D</span>
-          </div>
-
-          <div class="ticket__body">
-          <div class="ticket__poster" id="t-poster">
-            <span class="ticket__poster-empty">Your feature appears here</span>
-          </div>
-
-          <div class="ticket__info">
-          <div class="ticket__grid">
-            <div><span class="k">Hall</span><span class="v" id="t-hall">Standard</span></div>
-            <div><span class="k">Screen</span><span class="v" id="t-ratio">1.78 : 1</span></div>
-            <div><span class="k">Date</span><span class="v" id="t-date">—</span></div>
-            <div><span class="k">Showtime</span><span class="v" id="t-time">—</span></div>
-            <div><span class="k">Row</span><span class="v" id="t-row">F</span></div>
-            <div><span class="k">Seat</span><span class="v" id="t-seat">12</span></div>
-          </div>
-
-          </div>
-          </div>
-        </div>
-
-        <div class="ticket__perf" aria-hidden="true"></div>
-
-        <div class="ticket__stub">
-          <span class="ticket__stub-text">ADMIT ONE</span>
-        </div>
-      </div>
-      <button type="submit" form="gate" class="issue" id="issue">
-        <span>Ticket Issue</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </button>
+    <section class="pause" id="pause" hidden>
+      <p class="pause__text" id="pause-text">That's a lot.<br>Step away from it for a while.</p>
+      <button type="button" class="pause__btn" id="break">Take a break</button>
     </section>
   </main>
 
-  <!-- The curtain of darkness used for the page transition -->
-  <div class="fade-out" id="fade-out" aria-hidden="true">
-    <p>Please proceed to the corridor…</p>
-  </div>
+  <a class="skip" id="skip" href="ticket.html">Nothing today? Skip ahead</a>
 
-  <script src="js/shared.js?v=202612090555"></script>
-  <script src="js/ticket.js?v=202612090555"></script>
+  <div class="curtain" id="curtain" aria-hidden="true"><p>Leave it here for now.</p></div>
+
+  <script src="js/shared.js?v=202612110300"></script>
+  <script src="js/today.js?v=202612110300"></script>
 </body>
 </html>

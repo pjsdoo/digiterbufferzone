@@ -167,3 +167,25 @@ function ease(t) {
   t = clamp(t);
   return t * t * (3 - 2 * t);
 }
+
+/* ---------- Today's to-do list ----------
+   Written on the first page (index.html), kept in localStorage so the
+   theater can bring the tasks back as reminders and on the way out. */
+const TASKS_KEY = 'dbz.tasks';
+
+function loadTasks() {
+  try {
+    const list = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+    return Array.isArray(list) ? list.filter((t) => t && typeof t.text === 'string') : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveTasks(list) {
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(list)); } catch (e) { /* private mode: fine */ }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}

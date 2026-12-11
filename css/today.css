@@ -1,0 +1,143 @@
+/* =========================================================
+   Page 0 — Today (a plain to-do list)
+   Looks like an everyday productivity app on purpose. On
+   "Take a break" the list folds up into a cinema ticket.
+   ========================================================= */
+
+:root {
+  --bg: #f3f2ef;
+  --card: #ffffff;
+  --ink: #1f1f1f;
+  --sub: #8a8a8a;
+  --line: #ececea;
+  --blue: #2f6fed;
+  --night: #0d0c0b;
+  --ticket: #f4ecdc;
+  --ticket-ink: #1d1a16;
+  --gold: #e8c27a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background 1.4s ease;
+}
+body.night { background: var(--night); }
+
+.app {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 28px; padding: 64px 20px 96px;
+}
+
+/* ---------- the paper ---------- */
+.paper {
+  position: relative;
+  width: min(480px, 100%);
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -12px rgba(0,0,0,.14);
+  transform-origin: 50% 50%;
+  transition: width 0.9s cubic-bezier(.6,0,.2,1), height 0.9s cubic-bezier(.6,0,.2,1),
+              background 0.9s ease, border-radius 0.9s ease, box-shadow 0.9s ease;
+}
+.paper__list { padding: 34px 30px 26px; transition: opacity 0.5s ease, filter 0.5s ease; }
+
+.head__date { font-size: 13px; font-weight: 600; color: var(--blue); letter-spacing: .02em; }
+.head h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 4px; }
+.head__sub { color: var(--sub); font-size: 14px; }
+
+.add {
+  display: flex; align-items: center; gap: 10px;
+  margin: 24px 0 8px; padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fafaf9;
+  transition: border-color .2s, box-shadow .2s;
+}
+.add:focus-within { border-color: #c9d8fb; box-shadow: 0 0 0 4px rgba(47,111,237,.1); background: #fff; }
+.add__plus { color: var(--blue); font-size: 20px; line-height: 1; }
+.add input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); min-width: 0; }
+.add input::placeholder { color: #b4b4b0; }
+.add__btn {
+  border: 0; border-radius: 8px; padding: 7px 12px;
+  background: var(--blue); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+
+.tasks { list-style: none; }
+.task {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 2px; border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  animation: task-in .35s cubic-bezier(.2,.9,.3,1.2);
+}
+.task:last-child { border-bottom: 0; }
+.task__check {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid #cfcfcb; background: #fff; cursor: pointer;
+  display: grid; place-items: center; color: #fff; font-size: 11px;
+}
+.task.done .task__check { background: var(--blue); border-color: var(--blue); }
+.task__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.task.done .task__text { color: var(--sub); text-decoration: line-through; }
+.task__del { border: 0; background: none; color: #c4c4c0; font-size: 16px; cursor: pointer; padding: 2px 6px; opacity: 0; transition: opacity .2s; }
+.task:hover .task__del, .task__del:focus { opacity: 1; }
+@keyframes task-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.count { margin-top: 14px; font-size: 12px; color: var(--sub); min-height: 1em; }
+
+/* ---------- "That's a lot." ---------- */
+.pause { text-align: center; animation: pause-in 1.2s ease both; }
+.pause[hidden] { display: none; }
+.pause__text { font-size: 17px; line-height: 1.55; color: #55554f; }
+.pause__btn {
+  margin-top: 16px; border: 0; border-radius: 999px; padding: 12px 26px;
+  background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform .2s;
+}
+.pause__btn:hover { transform: translateY(-1px); }
+@keyframes pause-in { from { opacity: 0; transform: translateY(8px); } }
+
+.skip { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 12px; color: #a9a9a4; text-decoration: none; transition: opacity .6s; }
+.skip:hover { color: var(--ink); }
+
+/* ---------- the ticket face (hidden until the fold) ---------- */
+.paper__ticket {
+  position: absolute; inset: 0;
+  display: flex; color: var(--ticket-ink);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.pt__main { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+.pt__brand { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .2em; }
+.pt__title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 34px; letter-spacing: .04em; line-height: 1; }
+.pt__line { font-size: 12px; color: #6c655a; }
+.pt__stub {
+  flex: none; width: 76px; border-left: 2px dashed rgba(29,26,22,.3);
+  display: grid; place-items: center;
+  font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .25em;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+
+/* step 1: the writing fades */
+.paper.folding .paper__list { opacity: 0; filter: blur(3px); }
+.paper.folding ~ .pause, body.folding .skip { opacity: 0; transition: opacity .5s; }
+/* step 2: it becomes a ticket */
+.paper.ticket { background: var(--ticket); border-radius: 12px; box-shadow: 0 30px 50px -10px rgba(0,0,0,.55); }
+.paper.ticket .paper__ticket { opacity: 1; }
+.paper.ticket .paper__list { display: none; }
+
+/* step 3: lights go down */
+.curtain {
+  position: fixed; inset: 0; z-index: 30; background: var(--night);
+  display: grid; place-items: center;
+  opacity: 0; pointer-events: none; transition: opacity 1.2s ease;
+}
+.curtain p { color: #9b9388; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; opacity: 0; transition: opacity 1s ease .5s; }
+.curtain.on { opacity: 1; pointer-events: auto; }
+.curtain.on p { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper, .task, .pause { animation: none !important; transition: none !important; }
+}

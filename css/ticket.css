@@ -443,3 +443,12 @@ body {
   font-size: 14px; line-height: 1.5;
 }
 .file-warning code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- link back to the to-do list, and the arrival fade ---------- */
+.to-today {
+  position: fixed; top: 18px; left: 20px; z-index: 40;
+  font-size: 12px; color: var(--muted); text-decoration: none; letter-spacing: .04em;
+}
+.to-today:hover { color: var(--ink); }
+.arrive { position: fixed; inset: 0; z-index: 60; background: var(--bg); pointer-events: none; transition: opacity 1.6s ease; }
+.arrive.gone { opacity: 0; }

@@ -28,12 +28,12 @@
   $('#hall-badge').textContent = hall.name + ' · ' + hall.ratioLabel + (seat ? ' · Seat ' + seat.id : '');
   const back = { v: videoId || '', hall: hallKey };
   if (seat) back.seat = seat.id;
-  $('#leave').href = 'index.html?' + new URLSearchParams(back);
+  $('#again').href = 'ticket.html?' + new URLSearchParams(back);
 
   const notice = $('#notice');
   if (!videoId) {
     notice.hidden = false;
-    notice.innerHTML = 'No ticket found for this screening.<br><a href="index.html">Go to the box office</a> to get one.';
+    notice.innerHTML = 'No ticket found for this screening.<br><a href="ticket.html">Go to the box office</a> to get one.';
   } else if (location.protocol === 'file:') {
     notice.hidden = false;
     notice.innerHTML =
@@ -178,6 +178,124 @@
   }
   setTimeout(pushToast, 1200);
 
+  /* ---------- 3b. Your to-do list follows you in ----------
+     The tasks written on the first page pop up as notifications and
+     ads. The rest of the noise drifts away on its own as you walk,
+     but these you have to close yourself, by hand. Until you do,
+     they hold you at the start of the corridor. */
+  const GATE = 0.3; // where the reminders stop you
+  const myTasks = loadTasks().filter((t) => !t.done && t.text.trim()).slice(0, 10);
+  const remindersEl = $('#reminders');
+  const gateHint = $('#gate-hint');
+  let remindersLeft = myTasks.length; // not closed yet (including not shown yet)
+  let reminderQueue = myTasks.slice();
+  let reminderTimer = null;
+  let gateHintTimer = null;
+
+  // spread across the page, away from the middle where the video is
+  const SPOTS = [
+    { x: 0.06, y: 0.14 }, { x: 0.68, y: 0.52 }, { x: 0.36, y: 0.66 }, { x: 0.72, y: 0.16 },
+    { x: 0.04, y: 0.58 }, { x: 0.46, y: 0.22 }, { x: 0.22, y: 0.36 }, { x: 0.58, y: 0.74 },
+    { x: 0.14, y: 0.78 }, { x: 0.78, y: 0.34 },
+  ];
+  const KINDS = ['notif', 'ad', 'msg', 'alert'];
+
+  function reminderHtml(kind, text) {
+    const t = escapeHtml(text);
+    if (kind === 'notif') return `
+      <div class="rm__app"><i>✓</i>Reminders<small>now</small></div>
+      <b class="rm__text">${t}</b><span class="rm__sub">Due today</span>`;
+    if (kind === 'ad') return `
+      <span class="ad-tag">Sponsored · Your list</span>
+      <b class="rm__big">Still haven't done “${t}”?</b>
+      <span class="rm__cta">Do it now ▸</span>`;
+    if (kind === 'msg') return `
+      <div class="rm__app"><i class="rm__me"></i>Note to self<small>this morning</small></div>
+      <span class="rm__bubble">don't forget: ${t}</span>`;
+    return `
+      <div class="rm__alert"><i>!</i><div><b>${t}</b><span>is due today. You still have time… right?</span></div></div>
+      <span class="rm__btns"><em>Snooze</em><em>Open</em></span>`;
+  }
+
+  function spawnReminder() {
+    const text = reminderQueue.shift();
+    if (text === undefined) return;
+    const i = myTasks.length - reminderQueue.length - 1;
+    const kind = KINDS[i % KINDS.length];
+    const spot = SPOTS[i % SPOTS.length];
+    const box = document.createElement('div');
+    box.className = 'rm rm--' + kind;
+    box.style.left = `min(${(spot.x * 100 + (Math.random() * 4 - 2)).toFixed(1)}vw, calc(100vw - 320px))`;
+    box.style.top = `min(${(spot.y * 100 + (Math.random() * 4 - 2)).toFixed(1)}vh, calc(100vh - 170px))`;
+    const tilt = (Math.random() * 4 - 2).toFixed(1);
+    box.dataset.tilt = tilt;
+    box.style.setProperty('--tilt', tilt + 'deg');
+    box.innerHTML = reminderHtml(kind, text.text) +
+      `<button type="button" class="rm__x" aria-label="Close reminder: ${escapeHtml(text.text)}">✕</button>`;
+    box.querySelector('.rm__x').addEventListener('click', (e) => closeReminder(box, text.text, e));
+    remindersEl.appendChild(box);
+    bell++;
+    $('#bell-count').textContent = bell > 9 ? '9+' : bell;
+  }
+
+  function startReminders() {
+    if (!myTasks.length) return;
+    const next = () => {
+      spawnReminder();
+      if (reminderQueue.length) reminderTimer = setTimeout(next, 1300 + Math.random() * 900);
+    };
+    reminderTimer = setTimeout(next, 1400);
+  }
+
+  // You flick it away yourself: it flies off the way you'd swipe it.
+  function closeReminder(box, text, e) {
+    if (box.classList.contains('gone')) return;
+    box.classList.add('gone');
+    const r = box.getBoundingClientRect();
+    const dir = r.left + r.width / 2 < innerWidth / 2 ? -1 : 1;
+    box.animate([
+      { transform: `rotate(${box.dataset.tilt}deg) translate(0, 0) scale(1)`, opacity: 1 },
+      { transform: `rotate(${dir * 14}deg) translate(${dir * 60}px, -30px) scale(0.96)`, opacity: 1, offset: 0.25 },
+      { transform: `rotate(${dir * 28}deg) translate(${dir * (innerWidth * 0.6)}px, -${innerHeight * 0.25}px) scale(0.7)`, opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+    setTimeout(() => box.remove(), 700);
+
+    // a small note where it was
+    const note = document.createElement('span');
+    note.className = 'rm-wait';
+    note.textContent = 'It can wait.';
+    note.style.left = r.left + r.width / 2 + 'px';
+    note.style.top = r.top + r.height / 2 + 'px';
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 2200);
+
+    remindersLeft--;
+    if (remindersLeft <= 0) {
+      showGateHint('All of it can wait. Keep walking.', 2600);
+      readScroll();
+    }
+  }
+
+  function gateClosed() { return remindersLeft > 0; }
+
+  // Tried to walk on with reminders still open
+  function bumpGate() {
+    if (reminderQueue.length) { clearTimeout(reminderTimer); while (reminderQueue.length) spawnReminder(); }
+    showGateHint(remindersLeft === 1
+      ? 'One reminder is still following you. Close it to keep walking.'
+      : `${remindersLeft} reminders are still following you. Close them to keep walking.`, 2600);
+    remindersEl.querySelectorAll('.rm:not(.gone)').forEach((b) => {
+      b.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 380 });
+    });
+  }
+
+  function showGateHint(msg, ms) {
+    gateHint.textContent = msg;
+    gateHint.classList.add('show');
+    clearTimeout(gateHintTimer);
+    gateHintTimer = setTimeout(() => gateHint.classList.remove('show'), ms);
+  }
+
   let cd = 299;
   setInterval(() => {
     cd = cd <= 0 ? 299 : cd - 1;
@@ -251,7 +369,15 @@
     // The API adds play/pause control (Space key, auto-play on lock)
     // and keeps the ScreenX side walls in step with the film.
     window.onYouTubeIframeAPIReady = function () {
-      player = new YT.Player('player', { events: { onStateChange: syncWings } });
+      player = new YT.Player('player', {
+        events: {
+          onStateChange: (e) => {
+            syncWings();
+            // the film is over: the lights come up
+            if (e.data === 0 && locked) setTimeout(showReturn, 1800);
+          },
+        },
+      });
       if (hallKey === 'screenx') {
         ['wing-l-video', 'wing-r-video'].forEach((id) => {
           const w = { ready: false, p: null };
@@ -319,9 +445,16 @@
     if (msg) setTimeout(() => { if (lastWhisper === msg) { whisper.textContent = msg; whisper.classList.add('show'); } }, 250);
   }
 
+  let lastBump = 0;
   function readScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     target = max > 0 ? clamp(scrollY / max) : 0;
+    // your to-dos hold you at the start of the corridor until you close them
+    if (gateClosed() && target > GATE) {
+      target = GATE;
+      const now = performance.now();
+      if (now - lastBump > 1800) { lastBump = now; bumpGate(); }
+    }
   }
 
   function screenTargetRect() {
@@ -554,10 +687,40 @@
     readScroll();
   }
 
+  /* ---------- 7b. Fidgeting in your seat ----------
+     Move the mouse around a lot while the film plays and the
+     person next to you notices. */
+  const nudgeEl = $('#nudge');
+  const NUDGES = [
+    'The person next to you is giving you a look.',
+    'Someone behind you clears their throat.',
+    'The person next to you shifts in their seat. Again.',
+    'Psst. The film is up there.',
+  ];
+  let fidget = 0, lastMove = 0, lastX = null, lastY = null, lastNudge = -1e9, nudgeCount = 0, nudgeTimer = null;
+  function trackFidget(e) {
+    if (!locked || returning) { lastX = null; return; }
+    const now = performance.now();
+    if (lastX !== null) {
+      fidget *= Math.exp(-(now - lastMove) / 700); // calms down quickly when you stop
+      fidget += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+    }
+    lastX = e.clientX; lastY = e.clientY; lastMove = now;
+    if (fidget > 2600 && now - lastNudge > 9000) {
+      lastNudge = now;
+      fidget = 0;
+      nudgeEl.textContent = NUDGES[nudgeCount++ % NUDGES.length];
+      nudgeEl.classList.add('show');
+      clearTimeout(nudgeTimer);
+      nudgeTimer = setTimeout(() => nudgeEl.classList.remove('show'), 3600);
+    }
+  }
+  addEventListener('mousemove', trackFidget);
+
   addEventListener('mousemove', showControls);
   addEventListener('touchstart', showControls, { passive: true });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && locked) unlock();
+    if (e.key === 'Escape' && locked && !returning) unlock();
     if (e.key === ' ' && locked && player && player.getPlayerState) {
       e.preventDefault();
       player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
@@ -583,13 +746,46 @@
     lastCrowdLevel = -1;
     Ambience.start('crowd');
   }
-  // fade everything out before going back to the box office
+  /* ---------- 9. Leaving: the lights come up ----------
+     Leave theater, or the film ends: the sound fades, the room gets a
+     little lighter, and your list comes back one task at a time,
+     calmly this time. */
+  let returning = false;
+  function showReturn() {
+    if (returning) return;
+    returning = true;
+    Ambience.stopAll();
+    try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {}
+    clearTimeout(rumbleTimer);
+    say('');
+    lockUi.classList.remove('show');
+    document.documentElement.classList.remove('idle');
+    document.documentElement.classList.add('returning');
+
+    const box = $('#return');
+    const ul = $('#return-tasks');
+    const list = loadTasks();
+    ul.innerHTML = '';
+    list.forEach((t) => {
+      const li = document.createElement('li');
+      li.className = t.done ? 'done' : '';
+      li.innerHTML = `<i></i><span>${escapeHtml(t.text)}</span>`;
+      ul.appendChild(li);
+    });
+    box.hidden = false;
+    requestAnimationFrame(() => box.classList.add('on'));
+
+    const STEP = 750;
+    const items = Array.from(ul.children);
+    setTimeout(() => $('#return-lead').classList.add('show'), 900);
+    items.forEach((li, i) => setTimeout(() => li.classList.add('show'), 2400 + i * STEP));
+    const after = 2400 + items.length * STEP + (items.length ? 600 : 0);
+    setTimeout(() => $('#return-ready').classList.add('show'), after);
+    setTimeout(() => $('#return-btns').classList.add('show'), after + 1000);
+  }
   $('#leave').addEventListener('click', (e) => {
     e.preventDefault();
-    const href = e.currentTarget.href;
-    Ambience.stopAll();
-    document.body.classList.add('leaving');
-    setTimeout(() => { location.href = href; }, 1400);
+    showReturn();
   });
 
   $$('.amb').forEach((btn) => {
@@ -612,6 +808,7 @@
     Ambience.start('crowd'); // the click lets the browser play sound
     Ambience.setLevel('crowd', 1);
     document.documentElement.classList.remove('intro-on');
+    startReminders();
     setTimeout(() => intro.remove(), 900);
   }
   $('#intro-go').addEventListener('click', enterLobby);

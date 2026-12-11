@@ -256,6 +256,15 @@
     }
   });
 
+  /* ---------- Arriving from the to-do list: lights come up slowly ---------- */
+  if (new URLSearchParams(location.search).get('from') === 'today') {
+    const veil = document.createElement('div');
+    veil.className = 'arrive';
+    document.body.appendChild(veil);
+    requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('gone')));
+    setTimeout(() => veil.remove(), 2000);
+  }
+
   /* ---------- Start ---------- */
   fillTicketDetails();
   selectHall('standard');

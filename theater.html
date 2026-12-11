@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theater.css?v=202612090555" />
+  <link rel="stylesheet" href="css/theater.css?v=202612110300" />
 </head>
 <body>
 
@@ -157,6 +157,13 @@
 
   <p class="whisper" id="whisper"></p>
 
+  <!-- today's to-do list, following you in as reminders and ads -->
+  <div class="reminders" id="reminders" aria-live="polite"></div>
+  <p class="gate-hint" id="gate-hint"></p>
+
+  <!-- in your seat: fidget too much and someone notices -->
+  <p class="nudge" id="nudge"></p>
+
   <!-- intro: shown on load, before the noisy page is revealed -->
   <div class="intro" id="intro" role="dialog" aria-label="How this works">
     <div class="intro__box">
@@ -172,7 +179,7 @@
   <div class="lock-ui" id="lock-ui">
     <div class="lock-ui__top">
       <span class="hall-badge" id="hall-badge">Standard</span>
-      <a class="leave" id="leave" href="index.html">Leave theater</a>
+      <a class="leave" id="leave" href="index.html?back=1">Leave theater</a>
     </div>
     <div class="ambience" id="ambience">
       <span class="ambience__title">Cinema ambience</span>
@@ -190,9 +197,22 @@
 
   <div class="notice" id="notice" hidden></div>
 
+  <!-- leaving: the lights come up and your list comes back, gently -->
+  <div class="return" id="return" hidden>
+    <div class="return__box">
+      <p class="return__lead" id="return-lead">The lights come up.</p>
+      <ul class="return__tasks" id="return-tasks"></ul>
+      <p class="return__ready" id="return-ready">Ready when you are.</p>
+      <div class="return__btns" id="return-btns">
+        <a class="return__go" href="index.html?back=1">Back to today</a>
+        <a class="return__again" id="again" href="ticket.html">Another screening</a>
+      </div>
+    </div>
+  </div>
 
-  <script src="js/shared.js?v=202612090555"></script>
-  <script src="js/ambience.js?v=202612090555"></script>
-  <script src="js/theater.js?v=202612090555"></script>
+
+  <script src="js/shared.js?v=202612110300"></script>
+  <script src="js/ambience.js?v=202612110300"></script>
+  <script src="js/theater.js?v=202612110300"></script>
 </body>
 </html>
