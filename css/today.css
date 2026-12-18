@@ -127,42 +127,6 @@ body.night { background: var(--night); }
 .skip { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 12px; color: #a9a9a4; text-decoration: none; transition: opacity .6s; }
 .skip:hover { color: var(--ink); }
 
-/* ---------- the ticket face (hidden until the fold) ---------- */
-.paper__ticket {
-  position: absolute; inset: 0;
-  display: flex; color: var(--ticket-ink);
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.6s ease;
-}
-.pt__main { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
-.pt__brand { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .2em; }
-.pt__title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 34px; letter-spacing: .04em; line-height: 1; }
-.pt__line { font-size: 12px; color: #6c655a; }
-.pt__stub {
-  flex: none; width: 76px; border-left: 2px dashed rgba(29,26,22,.3);
-  display: grid; place-items: center;
-  font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .25em;
-  writing-mode: vertical-rl; transform: rotate(180deg);
-}
-
-/* step 1: the writing fades */
-.paper.folding .paper__list { opacity: 0; filter: blur(3px); }
-.paper.folding ~ .pause, .paper.folding ~ .checkin, body.folding .skip { opacity: 0; transition: opacity .5s; }
-/* step 2: it becomes a ticket */
-.paper.ticket { background: var(--ticket); border-radius: 12px; box-shadow: 0 30px 50px -10px rgba(0,0,0,.55); }
-.paper.ticket .paper__ticket { opacity: 1; }
-.paper.ticket .paper__list { display: none; }
-
-/* step 3: lights go down */
-.curtain {
-  position: fixed; inset: 0; z-index: 30; background: var(--night);
-  display: grid; place-items: center;
-  opacity: 0; pointer-events: none; transition: opacity 1.2s ease;
-}
-.curtain p { color: #9b9388; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; opacity: 0; transition: opacity 1s ease .5s; }
-.curtain.on { opacity: 1; pointer-events: auto; }
-.curtain.on p { opacity: 1; }
-
 @media (prefers-reduced-motion: reduce) {
   .paper, .task, .pause { animation: none !important; transition: none !important; }
 }
@@ -221,7 +185,6 @@ body.checking .add input { color: #f3ede2; }
 body.checking .task, body.checking .ci { border-color: #2c2925; }
 body.checking .task:hover { background: transparent; }
 body.checking .archive-link { color: #6f685f; }
-body.checking .paper.ticket { background: var(--ticket); box-shadow: 0 30px 50px -10px rgba(0,0,0,.55); }
 
 body.checking .checkin {
   background: #171513; color: #f3ede2;

@@ -168,41 +168,17 @@
   ['#energy', '#head'].forEach((sel) => $(sel).addEventListener('input', () => { if (mood) updateMood(); }));
   goBtn.addEventListener('click', () => { if (mood) fold(); });
 
-  /* ---------- the fold ---------- */
+  /* ---------- leaving: a plain fade to black ---------- */
   function fold(e) {
     if (stage === 'leaving') return;
     stage = 'leaving';
     if (e && e.preventDefault) e.preventDefault();
-    const n = tasks.filter((t) => !t.done).length;
-    $('#pt-line').textContent = n === 0 ? 'Nothing to carry in. Good.' :
-      n === 1 ? '1 thing is waiting outside. It can wait.' :
-                `${n} things are waiting outside. They can wait.`;
-
-    document.body.classList.add('folding');
-    paper.classList.add('folding');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    setTimeout(() => {
-      // fix the current size so it can animate to the ticket size
-      const r = paper.getBoundingClientRect();
-      paper.style.width = r.width + 'px';
-      paper.style.height = r.height + 'px';
-      void paper.offsetWidth;
-      paper.classList.add('ticket');
-      paper.style.width = Math.min(500, innerWidth - 40) + 'px';
-      paper.style.height = '170px';
-      document.body.classList.add('night');
-      // fold it flat in half, then open it out as a ticket
-      paper.animate([
-        { transform: 'perspective(900px) rotateX(0deg) scale(1)' },
-        { transform: 'perspective(900px) rotateX(82deg) scale(0.9)', offset: 0.45 },
-        { transform: 'perspective(900px) rotateX(-10deg) scale(1.02)', offset: 0.75 },
-        { transform: 'perspective(900px) rotateX(0deg) rotate(-1deg) scale(1)' },
-      ], { duration: 1100, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-    }, 500);
-
-    setTimeout(() => $('#curtain').classList.add('on'), 2900);
-    setTimeout(() => { location.href = 'ticket.html?from=today'; }, 4400);
+    const veil = $('#veil');
+    veil.style.transition = 'opacity 1.2s ease';
+    veil.style.pointerEvents = 'auto';
+    veil.style.opacity = '1';
+    // the ticket page starts dark too and fades back in
+    setTimeout(() => { location.href = 'ticket.html?from=today'; }, 1400);
   }
   $('#skip').addEventListener('click', fold);
 

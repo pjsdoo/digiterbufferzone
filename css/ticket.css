@@ -394,8 +394,9 @@ body {
   35%  { transform: rotate(10deg) translate(16px, 6px); }
   100% { transform: rotate(48deg) translate(160px, 520px); opacity: 0; }
 }
+/* the whole perforation strip goes with the tear, so no line is left behind */
 @keyframes perf-flash {
-  to { border-color: transparent; }
+  to { border-color: transparent; background: transparent; opacity: 0; }
 }
 @keyframes ticket-away {
   to { transform: translateY(-30px) scale(0.92); opacity: 0; filter: blur(4px); }
